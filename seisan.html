@@ -1,0 +1,286 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>精算管理</title><style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:#f3f6f7;color:#16313c;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums}button,input,select{font:inherit;color:inherit;min-width:0;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.4}button:active{opacity:.65}h1,h2,h3{margin:0}h1{font-size:21px}h2{font-size:16px}h3{font-size:14px;margin:12px 0}small,label{color:#617581;font-size:12px;font-weight:400}#app,.sheet{width:min(100%,490px);margin:auto;padding:env(safe-area-inset-top) 15px 0}#app{height:var(--vh);display:flex;flex-direction:column}header,.bar,.line,.profile,.account{display:flex;align-items:center;justify-content:space-between;gap:8px}header{min-height:62px}.profile{font-weight:600;height:44px;max-width:64%}.profile span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;fill:#f3f6f7;flex:none}
+main{overflow:auto;flex:1;min-height:0;scrollbar-width:none}section{background:white;border-radius:18px;padding:15px;margin-bottom:13px}footer,.stick{padding:9px 0 max(12px,env(safe-area-inset-bottom))}.primary,.secondary{height:50px;width:100%;color:white;background:#006d63;border-radius:14px;font-weight:600;font-size:16px}.secondary{background:#f2f6f7;color:#264855;font-size:14px;margin-top:10px}.danger{color:#bd384e}
+.hero{background:linear-gradient(118deg,#143244,#1c5356);color:white;padding:12px 12px 20px}.hero .bar{margin-bottom:17px}.date{margin-left:-8px;display:flex;align-items:center;font-weight:600;font-size:15px}.date button{width:34px;height:40px;font-size:22px}.segments{display:flex;padding:3px;background:#ffffff1a;border-radius:12px;font-size:12px}.segments button{padding:0 10px;height:35px;border-radius:9px}.sel{background:white;color:#153340;font-weight:600;box-shadow:0 1px 4px #14324415}.tabs{background:#f1f5f6;color:#59707b;margin:12px 0 0}.tabs button{flex:1}.figs{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));row-gap:14px;text-align:center;margin-top:10px}.figs>div{container-type:inline-size;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:3px;overflow-wrap:anywhere}.figs span{color:#58707c;font-size:12px;max-width:98%}.hero .figs span{color:#d3e4e9;font-size:13px}.hero .figs>div+div{border-left:1px solid #ffffff25}.figs b{font-size:clamp(11px,15cqw,16px);white-space:nowrap}.hero .figs b{font-size:clamp(12px,18cqw,21px)}.figs b.long{font-size:clamp(9px,13cqw,15px)}.figs b.huge{white-space:normal;font-size:11px;max-width:98%}b small{color:inherit;font-size:.73em;margin-left:2px}.plus{color:#007469}.minus{color:#bd3c53}.hero .plus{color:#8aefcf}.hero .minus{color:#ffafbc}
+.line{min-height:53px;overflow-wrap:anywhere;padding:7px 0}.line>span:last-child{font-weight:600;text-align:right;flex:none}.line small{display:block}.line+.line,.entry+.entry,.menu+.menu{border-top:1px solid #e7edef}.mini,.chosen{color:#006d63;background:#e1f4ef;font-size:13px;margin-left:8px;border-radius:11px;min-height:40px;padding:0 12px;font-weight:600}.subtle{background:#eff3f4;color:#546a75}.entry{display:block;width:100%;padding:15px 0;text-align:left}.entry:last-child{padding-bottom:3px}.entry .bar>span{overflow-wrap:anywhere}.entry em{font:500 11px/23px sans-serif;flex:none;color:#995209;background:#fff1dc;padding:0 8px;border-radius:7px}.entry .paid{color:#59707b;background:#eff4f5}.empty{font-size:13px;color:#617581;padding:16px 0 5px;text-align:center}
+#overlay{position:fixed;inset:0;top:var(--y);height:var(--vh);background:#0b1d3090;display:flex;align-items:flex-end}#overlay[hidden],[hidden]{display:none!important}.sheet{background:white;border-radius:24px 24px 0 0;max-height:97%;margin:auto auto 0;overflow:auto;padding:0 18px max(18px,env(safe-area-inset-bottom));scroll-padding:65px 0 80px}.sheet header{position:sticky;top:0;background:white;z-index:3}.sheet h2{flex:1;overflow-wrap:anywhere;font-size:18px}.round{background:#f2f6f7;width:40px;height:40px;font-size:21px;border-radius:50%;flex:none}.sheet .stick{position:sticky;bottom:-1px;background:white;margin-bottom:-10px;padding-bottom:8px}.big{text-align:center;padding:20px;font-size:26px!important}.menu{display:flex;width:100%;justify-content:space-between;align-items:center;height:56px;font-weight:500}.menu i{font:22px sans-serif;color:#81939b}.account{background:#e9f4f2;padding:18px;border-radius:13px;margin:5px 0 10px}.two{display:grid;grid-template-columns:1.35fr 1fr;gap:10px}label{display:block;min-width:0;margin-bottom:10px}input,select{display:block;width:100%;height:45px;background:#f4f7f8;border-radius:11px;font-size:16px;color:#16313c;padding:0 10px;margin-top:4px}input[type=date]{appearance:none}.unit{position:relative}.unit span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13px;color:#5b717d}.unit input{text-align:right;padding-right:34px}.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.chips button{min-height:40px;border-radius:12px;background:#f1f5f6;padding:0 13px;margin:0;font-size:13px}.chips .chosen{background:#d9f2eb;color:#00695d}.inputrow{display:grid;grid-template-columns:minmax(0,1fr) 46px minmax(130px,47%);gap:10px;align-items:center;margin:9px 0}.inputrow>span{padding-left:13px;font-weight:600;overflow-wrap:anywhere}.inputrow input{margin:0}.sg{background:#def3ee;color:#00776c;font-size:22px;border-radius:12px;height:45px}.neg{background:#ffe7ec;color:#bd384e}.auto{box-shadow:inset 0 0 0 1px #c4d8dc}.text{color:#496572;font-size:12px;min-height:40px;padding:0 4px}.auth{display:flex;flex-direction:column;justify-content:center;gap:20px}.auth h2,.auth label{margin-bottom:18px}#toast{position:fixed;bottom:12%;left:50%;transform:translateX(-50%);text-align:center;background:#122c38;color:white;border-radius:13px;padding:13px;width:max-content;max-width:90%;pointer-events:none}
+@media(max-width:365px){#app,.sheet{padding-inline:11px}section{padding:12px}.date button{width:28px}.date{font-size:13px}.segments button{padding:0 7px}.line{font-size:12px}.inputrow{gap:7px}.inputrow>span{padding-left:5px}.mini{padding:0 9px}}
+</style><body><div id="app"></div><div id="overlay" hidden><div class="sheet" role="dialog" aria-modal="true"><header><button class="round" id="back" onclick="back()" aria-label="戻る">‹</button><h2 id="title"></h2><button class="round" onclick="closeUI()" aria-label="閉じる">×</button></header><div id="body"></div></div></div><div id="toast" role="alert" hidden></div><script>
+const LIM=9999999,IDRE=/^[\w.:-]{1,80}$/
+let M=[]
+function today(){return new Date(Date.now()+32400000).toISOString().slice(0,10)}
+const $=id=>document.getElementById(id),clone=x=>JSON.parse(JSON.stringify(x)),z=()=>Object.fromEntries(M.map(m=>[m,0])),uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),esc=x=>String(x).replace(/[&<>"'`]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]));
+const fmt=n=>Math.abs(n).toLocaleString('ja-JP'),sg=n=>n>0?'+'+fmt(n):n<0?'−'+fmt(n):'0',md=d=>d.slice(5).replace('-','/'),tl=g=>md(g.date)+' '+esc(g.title);
+function validDate(d){if(typeof d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d))return false;const p=d.split('-').map(Number),x=new Date(p[0],p[1]-1,p[2]);return p[0]>=1900&&x.getFullYear()===p[0]&&x.getMonth()===p[1]-1&&x.getDate()===p[2]}
+const emptyDB=()=>({version:6,games:[],payments:[],offsets:[],repayments:[],audit:[]}),ord=(a,b)=>a.date.localeCompare(b.date)||a.createdAt-b.createdAt||a.id.localeCompare(b.id);
+function check(c,m){if(!c)throw Error(m)}
+// ===== 厳密な検証 =====
+function validate(d){check(d&&d.version===6&&['games','payments','offsets','repayments','audit'].every(k=>Array.isArray(d[k])),'データ形式が正しくありません');
+const ids=new Set(),gm=new Map(),pm=new Map(),mem=m=>M.includes(m),idok=i=>typeof i==='string'&&IDRE.test(i)&&!ids.has(i),ts=n=>Number.isSafeInteger(n)&&n>0,money=n=>Number.isSafeInteger(n)&&n>0&&n<=1e12,okd=d=>validDate(d)&&d<=today();
+for(const g of d.games){check(idok(g.id)&&okd(g.date)&&ts(g.createdAt)&&typeof g.title==='string'&&g.title.trim()&&g.title.length<=18&&(g.deleted===undefined||g.deleted===true)&&(g.count===undefined||(Number.isSafeInteger(g.count)&&g.count>=0&&g.count<=999))&&g.balances&&Object.keys(g.balances).length===M.length&&M.every(m=>Number.isSafeInteger(g.balances[m])&&Math.abs(g.balances[m])<=LIM)&&M.reduce((s,m)=>s+g.balances[m],0)===0,'収支データ（金額・日付・合計）が不正です');ids.add(g.id);gm.set(g.id,g)}
+const side=(a,m,s,p)=>{const seen=new Set();check(Array.isArray(a)&&a.length>0&&a.every(x=>{const g=gm.get(x.game);if(!g||seen.has(x.game)||!money(x.amount))return false;seen.add(x.game);return p.cancelled||(Math.sign(g.balances[m])===s&&x.amount<=Math.abs(g.balances[m])&&g.date<=p.date)})&&a.reduce((t,x)=>t+x.amount,0)===p.amount,'精算対象（符号・日付・金額）が不正です')};
+for(const p of d.payments){check(idok(p.id)&&okd(p.date)&&ts(p.createdAt)&&mem(p.debtor)&&mem(p.creditor)&&mem(p.payer)&&p.debtor!==p.creditor&&p.payer!==p.creditor&&['direct','advance','assume'].includes(p.mode)&&(p.mode==='direct')===(p.payer===p.debtor)&&money(p.amount)&&typeof p.cancelled==='boolean','精算データが不正です');ids.add(p.id);pm.set(p.id,p);side(p.debit,p.debtor,-1,p);side(p.credit,p.creditor,1,p)}
+for(const o of d.offsets){check(idok(o.id)&&okd(o.date)&&ts(o.createdAt)&&mem(o.member)&&typeof o.cancelled==='boolean'&&Array.isArray(o.items)&&o.items.length>0&&o.items.every(a=>{const n=gm.get(a.neg),p=gm.get(a.pos);return n&&p&&n!==p&&money(a.amount)&&(o.cancelled||(n.balances[o.member]<0&&p.balances[o.member]>0&&a.amount<=Math.min(-n.balances[o.member],p.balances[o.member])&&o.date>=n.date&&o.date>=p.date))}),'相殺データ（符号・日付・金額）が不正です');ids.add(o.id)}
+const tg=(a,from,to,r)=>Array.isArray(a)&&a.length>0&&a.reduce((t,x)=>t+x.amount,0)===r.amount&&a.every(x=>{const q=pm.get(x.payment);return q&&money(x.amount)&&(r.cancelled||(q.mode==='advance'&&q.debtor===from&&q.payer===to&&(r.legacy||q.date<=r.date)))});
+for(const r of d.repayments){check(idok(r.id)&&okd(r.date)&&ts(r.createdAt)&&mem(r.from)&&mem(r.to)&&r.from!==r.to&&money(r.amount)&&typeof r.cancelled==='boolean'&&(r.offset===undefined||r.offset===true)&&(r.legacy===undefined||r.legacy===true)&&tg(r.targets,r.from,r.to,r)&&(!r.offset||tg(r.targets2,r.to,r.from,r)),'返済データ（対象の立替・日付・金額）が不正です');ids.add(r.id)}
+check(d.audit.every(a=>a&&Number.isFinite(a.at)&&typeof a.label==='string'&&a.label.length<=300&&(a.before==null||typeof a.before==='object')&&(a.after==null||typeof a.after==='object')),'操作履歴が不正です');return d}
+// ===== 台帳計算：収支(balances)は不変、精算・相殺・返済は別記録 =====
+function pairs(v){const d=M.filter(m=>v[m]<0).map(m=>({m,n:-v[m]})).sort((a,b)=>b.n-a.n),c=M.filter(m=>v[m]>0).map(m=>({m,n:v[m]})).sort((a,b)=>b.n-a.n),t=[];let i=0,j=0;while(i<d.length&&j<c.length){const n=Math.min(d[i].n,c[j].n);t.push({from:d[i].m,to:c[j].m,amount:n});d[i].n-=n;c[j].n-=n;if(!d[i].n)i++;if(!c[j].n)j++}return t}
+function ledger(d){const games=d.games.filter(g=>!g.deleted).sort(ord),map=new Map(games.map(g=>[g.id,{g,r:{...g.balances},cash:z(),off:z()}])),get=id=>{const x=map.get(id);check(x,'精算対象の履歴が見つかりません（削除済み）');return x};
+for(const p of d.payments)if(!p.cancelled){for(const a of p.debit){const x=get(a.game);x.r[p.debtor]+=a.amount;x.cash[p.debtor]+=a.amount}for(const a of p.credit){const x=get(a.game);x.r[p.creditor]-=a.amount;x.cash[p.creditor]+=a.amount}}
+for(const o of d.offsets)if(!o.cancelled)for(const a of o.items){const n=get(a.neg),p=get(a.pos);n.r[o.member]+=a.amount;p.r[o.member]-=a.amount;n.off[o.member]+=a.amount;p.off[o.member]+=a.amount}
+const net=z(),neg=z(),pos=z(),all=[...map.values()];
+for(const x of all){for(const m of M){const b=x.g.balances[m],r=x.r[m];check(r===0||(r*b>0&&Math.abs(r)<=Math.abs(b)),'精算額が収支額を超えています');net[m]+=r;if(r<0)neg[m]-=r;else pos[m]+=r}x.done=M.every(m=>!x.r[m]);x.part=!x.done&&M.some(m=>x.r[m]!==x.g.balances[m])}
+check(M.reduce((s,m)=>s+net[m],0)===0,'残高が不正です');
+const adv=new Map();for(const p of d.payments)if(!p.cancelled&&p.mode==='advance')adv.set(p.id,{id:p.id,date:p.date,createdAt:p.createdAt,debtor:p.debtor,payer:p.payer,rem:p.amount});
+for(const r of d.repayments)if(!r.cancelled)for(const t of [...r.targets,...(r.offset?r.targets2:[])]){const a=adv.get(t.payment);check(a,'返済済みの立替は取消できません（返済を先に取り消してください）');a.rem-=t.amount;check(a.rem>=0,'返済額が立替額を超えています')}
+const advs=[...adv.values()].sort((a,b)=>a.date.localeCompare(b.date)||a.createdAt-b.createdAt),pk={},first={};for(const a of advs)if(a.rem>0){const k=a.debtor+'>'+a.payer;pk[k]=(pk[k]||0)+a.rem;first[k]=first[k]||a.date}
+const loans=Object.keys(pk).map(k=>{const [from,to]=k.split('>');return {from,to,amount:pk[k],min:first[k]}}),loanOffers=[];
+for(let i=0;i<M.length;i++)for(let j=i+1;j<M.length;j++){const k1=M[i]+'>'+M[j],k2=M[j]+'>'+M[i];if(pk[k1]&&pk[k2])loanOffers.push({a:M[i],b:M[j],amount:Math.min(pk[k1],pk[k2]),min:[first[k1],first[k2]].sort().pop()})}
+const offers=[];for(const m of M){const ns=all.filter(x=>x.r[m]<0).map(x=>({id:x.g.id,n:-x.r[m]})),ps=all.filter(x=>x.r[m]>0).map(x=>({id:x.g.id,n:x.r[m]})),items=[];let i=0,j=0;while(i<ns.length&&j<ps.length){const n=Math.min(ns[i].n,ps[j].n);items.push({neg:ns[i].id,pos:ps[j].id,amount:n});ns[i].n-=n;ps[j].n-=n;if(!ns[i].n)i++;if(!ps[j].n)j++}if(items.length)offers.push({member:m,items,amount:items.reduce((s,a)=>s+a.amount,0),min:items.reduce((s,a)=>[s,map.get(a.neg).g.date,map.get(a.pos).g.date].sort().pop(),'1900-01-01')})}
+return {map,net,neg,pos,loans,advs,loanOffers,offers,transfers:pairs(net)}}
+// 精算できる上限＝ホームの未精算額（純残高）。履歴単位の場合はその履歴の残額。
+function capOf(l,d,c,only){if(only){const r=l.map.get(only).r;return Math.max(0,Math.min(-r[d],r[c]))}return Math.max(0,Math.min(-l.net[d],l.net[c]))}
+function allocate(l,m,sign,amount,only,date){let left=amount;const items=[];for(const x of l.map.values()){if(only&&x.g.id!==only)continue;if(x.g.date>date)continue;const v=x.r[m]*sign;if(v<=0)continue;const n=Math.min(left,v);items.push({game:x.g.id,amount:n});left-=n;if(!left)break}check(left===0,'この精算日より前に発生した収支だけでは金額が足りません　精算日を対象収支の日付以降にしてください');return items}
+function allocLoan(l,from,to,amount,date){let left=amount;const t=[];for(const a of l.advs){if(a.debtor!==from||a.payer!==to||a.rem<=0||a.date>date)continue;const n=Math.min(left,a.rem);t.push({payment:a.id,amount:n});left-=n;if(!left)break}check(left===0,'返済日より前の立替だけでは金額が足りません　返済日を立替日以降にしてください');return t}
+function makePayment(d,o){check(validDate(o.date)&&o.date<=today()&&Number.isSafeInteger(o.amount)&&o.amount>0,'精算日または金額を確認してください');check(o.debtor!==o.creditor&&o.payer!==o.creditor,'支払う人と受け取る人が同じです');
+const mode=o.payer===o.debtor?'direct':o.mode;check(['direct','advance','assume'].includes(mode),'区分（立替／引受）を選んでください');const l=ledger(d),cap=capOf(l,o.debtor,o.creditor,o.only);check(o.amount<=cap,'未精算額（'+fmt(cap)+'円）を超えています');
+return {id:o.id,date:o.date,createdAt:Date.now(),mode,debtor:o.debtor,creditor:o.creditor,payer:o.payer,amount:o.amount,debit:allocate(l,o.debtor,-1,o.amount,o.only,o.date),credit:allocate(l,o.creditor,1,o.amount,o.only,o.date),cancelled:false}}
+const refs=(d,id)=>({p:d.payments.filter(p=>!p.cancelled&&[...p.debit,...p.credit].some(a=>a.game===id)),o:d.offsets.filter(o=>!o.cancelled&&o.items.some(a=>a.neg===id||a.pos===id))}),used=(d,id)=>{const r=refs(d,id);return r.p.length+r.o.length>0};
+function names(s){M=s.members}
+function legal(n){check(typeof n==='string'&&/^[\p{L}\p{N}ー々・_-]{1,12}$/u.test(n)&&!(n in {}),'名前を確認してください')}
+function start(owner){legal(owner);return {owner,members:[owner],db:emptyDB(),waiting:[],rev:1}}
+function add(s,n){legal(n);check(!s.members.includes(n),'登録済みの名前です');s.members.push(n);for(let g of s.db.games)g.balances[n]=0;names(s)}
+function reserved(s){let d=clone(s.db);for(let w of s.waiting)d[w.col].push(w.record);return d}
+function change(s,u,q){
+ names(s);let {db:d,waiting:w,owner}=s,admin=u===owner,now=Date.now(),date=today(),id=uid(),a=q.amount,ok=()=>check(admin,'管理者のみ操作できます'),note='',r=reserved(s),l=ledger(r),g=d.games.find(x=>x.id===q.id),amt=()=>check(Number.isSafeInteger(a)&&a>0,'金額を確認してください')
+ check(M.includes(u),'ログインしてください')
+ switch(q.op){
+ case 'game':{
+ let p=q.people;check(Array.isArray(p)&&p.length>=2&&new Set(p).size===p.length&&p.every(n=>M.includes(n)),'参加者を選択してください')
+ let b=z();for(let n of p)b[n]=q.balances[n];check(Object.values(b).some(Boolean),'金額を入力してください')
+ let rec={title:q.title,date:q.date,count:q.count,balances:b,people:p}
+ if(q.id){check(g&&!g.deleted&&(admin||g.author===u)&&!used(r,g.id),'変更できない履歴です');Object.assign(g,rec);note='編集'}
+ else{d.games.push({...rec,id,createdAt:now,author:u});note='収支登録'}
+ note+=' '+q.date+' '+q.title;break}
+ case 'delete':case 'restore':
+ check(g&&(admin||g.author===u)&&!used(r,g.id),'変更できない履歴です')
+ if(q.op==='delete'){g.deleted=true;note='削除'}else{delete g.deleted;note='復元'}note+=' '+g.date+' '+g.title;break
+ case 'send':{
+ amt();let {from,to,mode,only}=q;check(!only||typeof only==='string','対象が不正です')
+ check(M.includes(from)&&M.includes(to)&&to!==u&&(!only||l.map.has(only)),'支払先を確認してください')
+ let rec,col='payments'
+ if(mode==='loan'||mode==='cross'){
+ check(u===from,'本人のみ操作できます');col='repayments'
+ rec={id,date,createdAt:now,from,to,amount:a,cancelled:false,targets:allocLoan(l,from,to,a,date)}
+ if(mode==='cross'){rec.offset=true;rec.targets2=allocLoan(l,to,from,a,date)}
+ }else{
+ check(from===u?mode==='direct':['advance','assume'].includes(mode),'本人のみ操作できます')
+ rec=makePayment(r,{date,id,debtor:from,creditor:to,payer:u,mode,amount:a,only})
+ }
+ w.push({id,by:u,to,col,record:rec});note=(mode==='cross'?'相殺申請':'支払申請')+' → '+to+' '+fmt(a)+'円';break}
+ case 'accept':case 'reject':case 'withdraw':{
+ let i=w.findIndex(x=>x.id===q.id),v=w[i];check(v&&(q.op==='withdraw'?v.by:v.to)===u,'操作できません')
+ if(q.op==='accept'){v.record.receivedAt=now;d[v.col].push(v.record);note=v.record.offset?'相殺承認':'受取'}
+ else note=q.op==='withdraw'?'申請取消':'差し戻し'
+ note+=' '+v.by+' → '+v.to+' '+fmt(v.record.amount)+'円';w.splice(i,1);break}
+ case 'offset':{let o=l.offers.find(x=>x.member===u);check(o,'相殺できません');d.offsets.push({id,date,createdAt:now,member:u,items:o.items,cancelled:false});note='相殺 '+fmt(o.amount)+'円';break}
+ case 'undo':{
+ let t=['payments','repayments','offsets'].includes(q.col)&&d[q.col].find(x=>x.id===q.id)
+ check(t&&!t.cancelled&&u===(t.creditor||t.to||t.member),'受取人または相殺した本人のみ取消できます');t.cancelled=true;note='取消 '+(t.amount?fmt(t.amount)+'円':t.member);break}
+ case 'reset':ok();check(!w.length&&q.confirm==='全削除','受取待ちまたは確認入力を確認してください');s.db=emptyDB();note='全データ削除';break
+ case 'import':{
+ ok();check(!w.length&&!d.games.length,'空の台帳にのみ読み込めます')
+ let src=q.src,old=src.db||src
+ check(!src.waiting?.length,'受取待ちのないバックアップを選んでください')
+ let ns=src.members||Object.keys(old.games[0]?.balances||{})
+ for(let n of ns)if(!M.includes(n))add(s,n)
+ for(let t of old.games){t.people??=Object.keys(t.balances);check(t.people.every(n=>M.includes(n)),'参加者が不正です');t.balances={...z(),...t.balances}}
+ if(old.version===4)old=migrate4(old)
+ if(old.version===5)old=migrate5(old,q.modes)
+ s.db=old;note='データ読込';break}
+ default:throw Error('操作できません')
+ }
+ s.db.audit.push({at:now,label:u+'　'+note});ledger(validate(s.db));ledger(validate(reserved(s)));s.rev++
+}
+
+const demo=0
+let s,user,active,scope='month',month=today().slice(0,7),filter='all',busy=false,timer,back,loaded=false
+const yen=n=>fmt(n)+'円',money=n=>'<b class="'+(sg(n).length>10?'huge ':sg(n).length>7?'long ':'')+(n<0?'minus':n>0?'plus':'')+'">'+sg(n)+'<small>円</small></b>',row=(a,b)=>`<div class="line"><span>${a}</span><span>${b}</span></div>`,btn=(t,f,c='secondary')=>`<button type="button" class="${c}" onclick="${f}">${t}</button>`,act=(t,f)=>btn(t,f,'primary'),link=(t,f)=>btn(t+'<i>›</i>',f,'menu'),dateStr=x=>new Date(x).toLocaleDateString('ja-JP'),admin=()=>s.owner===user
+function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3100)}
+function closeUI(){$('overlay').hidden=true;$('app').inert=false;$('body').innerHTML='';back=null}
+function sheet(t,h,f){back=f;$('back').hidden=!f;$('title').textContent=t;$('body').innerHTML=h;$('app').inert=true;$('overlay').hidden=false;document.querySelector('.sheet').scrollTop=0}
+function install(x){s=x.s;user=x.user;active=x.active;names(s);loaded=true;render();if(yani)openYani()}
+async function api(q){
+ if(demo)return simulator(q)
+ let r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(q),signal:AbortSignal.timeout(18000)})
+ let x=await r.json();if(x.error)throw Error(x.error);return x
+}
+async function call(op,data={},after){
+ if(busy)return;busy=true
+ try{
+ const x=await api({...data,op,rev:s?.rev,user})
+ if(x.out){s=null;loaded=false;closeUI();login(x.setup);return}
+ if(x.same||op==='state'&&!$('overlay').hidden)return
+ if(x.code){after(x);return}
+ closeUI();if(after)after(x);install(x)
+ }catch(e){toast(e.message);if(!loaded&&!$('app').innerHTML)$('app').innerHTML=btn('再読み込み','location.reload()')}
+ finally{busy=false}
+}
+const invite=new URLSearchParams(location.hash.slice(1))
+// ヤニブアプリから渡された結果（確認して登録するまで保存しない）
+let yani=null;try{const v=JSON.parse(invite.get('yani'));if(v&&validDate(v.date)&&Array.isArray(v.players))yani=v}catch{}
+function openYani(){
+ const v=yani,key=n=>String(n).normalize('NFKC').trim(),balances={},missing=[];yani=null
+ for(const [name,a] of v.players){const n=M.find(m=>key(m)===key(name));if(n&&Number.isSafeInteger(a))balances[n]=(balances[n]||0)+a;else missing.push(String(name))}
+ gameForm(null,{title:'ヤニブ',date:v.date>today()?today():v.date,count:Math.min(999,Number(v.count)||0),people:Object.keys(balances),balances})
+ if(missing.length)toast('未登録の名前：'+missing.join('、'))
+}
+if(location.hash)history.replaceState(null,'',location.pathname)
+function login(setup){
+ let join=setup||invite.has('code')
+ $('app').innerHTML=`<main class="auth"><h1>精算管理</h1><section><h2>${setup?'管理者登録':join?'招待から登録':'ログイン'}</h2><form id="auth"><label>名前<input id="un" autocomplete="username" maxlength="12" required value="${esc(invite.get('name')||'')}" ${invite.has('name')?'readonly':''}></label><label>パスワード<input type="password" id="pw" autocomplete="${join?'new':'current'}-password" minlength="8" maxlength="128" required placeholder="8文字以上"></label>${setup?'<label>初期設定キー<input type="password" id="setup" required></label>':''}<button class="primary">${join?'登録':'ログイン'}</button></form></section></main>`
+ $('auth').onsubmit=e=>{e.preventDefault();call(join?'signup':'login',{name:$('un').value.trim(),password:$('pw').value,code:setup?$('setup').value:invite.get('code')},()=>{invite.delete('code');invite.delete('name')})}
+}
+let tasks=[],games=[]
+function period(n){let [y,m]=month.split('-').map(Number);let d=new Date(Date.UTC(y,m-1+n,1));month=d.toISOString().slice(0,7);render()}
+function render(){
+ let top=$('scroll')?.scrollTop||0,l=ledger(s.db),free=ledger(reserved(s)),all=[...l.map.values()].filter(x=>scope==='all'||x.g.date.startsWith(month)).sort((a,b)=>ord(b.g,a.g))
+ let totals=z();for(let x of all)for(let n of M)totals[n]+=x.g.balances[n]
+ let wait=s.waiting,items=[...free.transfers.map(t=>({...t,mode:'direct'})),...free.loans.map(t=>({...t,mode:'loan'}))]
+ tasks=items.sort((a,b)=>Number(b.from===user)-Number(a.from===user))
+ const pending=x=>wait.some(v=>[...v.record.credit||[],...v.record.debit||[]].some(a=>a.game===x.g.id))
+ const owing=x=>l.advs.some(a=>a.rem&&s.db.payments.some(p=>p.id===a.id&&[...p.credit,...p.debit].some(t=>t.game===x.g.id)))
+ const done=x=>x.done&&!owing(x)
+ games=all.filter(x=>filter==='all'||(filter==='paid')===done(x))
+ let counts=all.reduce((n,x)=>n+(x.g.count||0),0)
+ let off=free.offers.find(o=>o.member===user)
+ $('app').innerHTML=`<header><h1>精算管理</h1><button class="profile" onclick="settings()"><span>${demo?'見本 · ':''}${user}</span><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></button></header>
+ <main id="scroll"><section class="hero"><div class="bar">${scope==='month'?`<div class="date"><button onclick="period(-1)" ${month==='1900-01'?'disabled':''}>‹</button>${month.slice(0,4)}年${+month.slice(5)}月<button onclick="period(1)" ${month>=today().slice(0,7)?'disabled':''}>›</button></div>`:'<b>累計収支</b>'}<div class="segments">${['月間','全期間'].map((t,i)=>btn(t,"scope='"+['month','all'][i]+"';render()",scope===['month','all'][i]?'sel':'')).join('')}</div></div>
+ <div class="figs" style="--cols:${cols(M.length)}">${M.map(n=>`<div><span>${n}</span>${money(totals[n])}</div>`).join('')}</div></section>
+ ${wait.length?`<section><h2>受取待ち <small>${wait.length}件</small></h2>${wait.map((v,i)=>row(`<b>${v.by} → ${v.to}</b><small>${kind(v.record)}</small>`,yen(v.record.amount)+(v.to===user?btn(v.record.offset?'承認':'受取','receive('+i+')','mini'):v.by===user?btn('取消','withdraw('+i+')','mini subtle'):''))).join('')}</section>`:''}
+ <section ${wait.length&&!tasks.length&&!off?'hidden':''}><h2>未精算 <small>全期間</small></h2>${tasks.map((t,i)=>row(`<b>${t.from} → ${t.to}</b>${t.mode==='loan'?'<small>返済</small>':''}`,yen(t.amount)+(t.from===user?btn('支払う','pay(tasks['+i+'])','mini'):''))).join('')||(!off?'<div class="empty">'+(wait.length?'追加の支払いなし':'未精算なし')+'</div>':'')}${off?row('相殺可能',yen(off.amount)+btn('相殺','offset()','mini')):''}</section>
+ <section><h2>収支履歴 <small>${counts?counts+'G':''}</small></h2><div class="segments tabs">${['すべて','未精算','精算済み'].map((t,i)=>btn(t,"filter='"+['all','open','paid'][i]+"';render()",filter===['all','open','paid'][i]?'sel':'')).join('')}</div>
+ ${games.map((x,i)=>`<button class="entry" onclick="detail(${i})"><div class="bar"><span><small>${scope==='all'?x.g.date:md(x.g.date)}</small> <b>${esc(x.g.title)}</b> <small>${x.g.count?x.g.count+'G':''}</small></span><em class="${done(x)?'paid':''}">${done(x)?'精算済み':pending(x)?'受取待ち':owing(x)?'立替中':x.part?'一部精算':'未精算'}</em></div><div class="figs" style="--cols:${cols(x.g.people.length)}">${x.g.people.map(n=>`<div><span>${esc(n)}</span>${money(x.g.balances[n])}</div>`).join('')}</div></button>`).join('')||'<div class="empty">履歴なし</div>'}</section></main>
+ <footer>${act('＋　収支を登録','gameForm()')}</footer>`
+ $('scroll').scrollTop=top
+}
+function cols(n){return n<=3?n:n===4?2:3}
+function kind(t){return t.offset?'立替相殺':t.mode==='advance'?t.debtor+'の立替':t.mode==='assume'?t.debtor+'の引受':t.mode?'':'返済'}
+function receive(i){
+ let v=s.waiting[i];sheet(v.record.offset?'相殺承認':'受取確認',row(v.by+' → '+v.to,kind(v.record))+'<h2 class="big">'+yen(v.record.amount)+'</h2>'+act(v.record.offset?'承認する':'受け取った',"call('accept',{id:s.waiting["+i+"].id})")+btn('差し戻す',"call('reject',{id:s.waiting["+i+"].id})"))
+}
+function withdraw(i){if(confirm('申請を取り消しますか？'))call('withdraw',{id:s.waiting[i].id})}
+function offset(){if(confirm('未払いと未回収を相殺しますか？'))call('offset')}
+function pay(t){
+ sheet(t.mode==='cross'?'立替相殺':'支払い',row(user+' → '+t.to,kind({mode:t.mode==='loan'?null:t.mode,debtor:t.from,offset:t.mode==='cross'}))+`<label>金額<div class="unit"><input id="amount" inputmode="numeric" value="${t.amount}"><span>円</span></div></label><div id="send"></div>`)
+ $('send').innerHTML=act(t.mode==='cross'?'相殺を申請':'支払った','')
+ $('send').firstChild.onclick=()=>{let raw=$('amount').value.normalize('NFKC').replace(/,/g,'');let a=/^\d+$/.test(raw)?Number(raw):0;if(!Number.isInteger(a)||a<1||a>t.amount)return toast('金額を確認してください');call('send',{...t,amount:a})}
+}
+function detail(i){
+ let {g,r,done}=games[i],can=(g.author===user||admin())&&!used(reserved(s),g.id)
+ sheet(escText(g.title),row(g.date,g.count?g.count+'G':'')+g.people.map(n=>row(esc(n),money(g.balances[n]))).join('')+
+ (g.author?row('登録者',esc(g.author)):'')+ (can?btn('編集','gameForm(games['+i+'].g)')+btn('削除','removeGame('+i+')','secondary danger'):'')+link('精算記録','records('+i+')'))
+}
+function escText(t){return String(t)}
+function removeGame(i){if(confirm('この履歴を削除しますか？'))call('delete',{id:games[i].g.id})}
+function gameForm(g,pre){
+ const src=g||pre
+ let p=src?[...src.people]:[user],signed={...src?.balances},last=[],auto=null,vals={},sign={}
+ for(let n of M){sign[n]=signed[n]<0?-1:1;vals[n]=signed[n]?String(Math.abs(signed[n])):''}
+ const options=['ヤニブ','オンラインヤニブ','手入力'],custom=src&&!options.slice(0,2).includes(src.title)
+ sheet(g?'収支を編集':'収支を登録',`<form id="gf"><div class="two"><label>日付<input type="date" id="gd" max="${today()}" required value="${src?.date||today()}"></label><label>ゲーム数<div class="unit"><input inputmode="numeric" id="gn" maxlength="3" placeholder="0" value="${src?.count||''}"><span>G</span></div></label></div>
+ <label>内容<select id="gt">${options.map((t,i)=>`<option ${(custom?i===2:t===src?.title)?'selected':''}>${t}</option>`).join('')}</select></label>
+ <input id="free" placeholder="内容を入力" maxlength="18" value="${custom?esc(src.title):''}">
+ <div class="bar"><h3>参加メンバー</h3>${btn('全員','', 'text')}</div><div class="chips" id="chips"></div><div id="inputs"></div>
+ <div class="bar"><span id="sum"></span>${btn('金額をクリア','','text')}</div><div class="stick"><button id="save" class="primary">${g?'保存':'登録'}</button></div></form>`)
+ const title=()=>$('gt').selectedIndex===2?$('free').value.trim():$('gt').value
+ const val=n=>sign[n]*Number(vals[n]||0)
+ function calc(){
+ $('free').hidden=$('gt').selectedIndex!==2
+ auto=p.length>=2&&last.length===p.length-1?p.find(n=>!last.includes(n)):null
+ if(auto){let v=-last.reduce((t,n)=>t+val(n),0);sign[auto]=v<0?-1:1;vals[auto]=String(Math.abs(v))}
+ let total=0
+ p.forEach((n,i)=>{
+ let a=$('a'+i),b=$('b'+i);if(!a)return
+ if(a.value!==vals[n])a.value=vals[n];a.classList.toggle('auto',n===auto);b.className=sign[n]<0?'sg neg':'sg';b.textContent=sign[n]<0?'−':'＋';b.setAttribute('aria-label',n+' '+(sign[n]<0?'マイナス':'プラス'));total+=val(n)
+ })
+ $('sum').innerHTML='合計　'+money(total)
+ $('save').disabled=p.length<2||total!==0||!p.some(n=>val(n))||p.some(n=>Math.abs(val(n))>LIM)||!title()
+ }
+ function paint(){
+ $('chips').innerHTML=M.map(n=>btn((p.includes(n)?'✓ ':'')+n,'',p.includes(n)?'chosen':'')).join('')
+ Array.from($('chips').children).forEach((b,i)=>b.onclick=()=>{let n=M[i];if(p.includes(n)){p=p.filter(x=>x!==n);vals[n]='';sign[n]=1}else p.push(n);last=[];paint()})
+ $('inputs').innerHTML=p.length<2?'':p.map((n,i)=>`<div class="inputrow"><span>${n}</span><button id="b${i}" type="button"></button><div class="unit"><input id="a${i}" aria-label="${n}の金額" inputmode="numeric" placeholder="0" autocomplete="off"><span>円</span></div></div>`).join('')
+ if(p.length>1)p.forEach((n,i)=>{
+ let a=$('a'+i),b=$('b'+i)
+ function touch(){last=last.filter(x=>x!==n);if(vals[n]!=='')last.push(n);last=last.slice(1-p.length);calc()}
+ b.onclick=()=>{sign[n]*=-1;touch();if(!vals[n])a.focus()}
+ a.onfocus=()=>a.select()
+ a.oninput=()=>{let t=a.value.normalize('NFKC').replace(/[, ]/g,'');if(!/^[0-9]{0,7}$/.test(t)){a.value=vals[n];return toast('金額は7桁までです')}if(!t&&auto&&auto!==n)vals[auto]='';vals[n]=t;touch()}
+ })
+ calc()
+ }
+ let [all,clear]=$('gf').querySelectorAll('.text')
+ all.onclick=()=>{p=[...M];last=[];paint()}
+ clear.onclick=()=>{last=[];for(let n of M){vals[n]='';sign[n]=1}paint()}
+ $('gt').onchange=$('free').oninput=calc
+ $('gf').onsubmit=e=>{e.preventDefault();if($('save').disabled)return
+ let date=$('gd').value,raw=$('gn').value.normalize('NFKC');if(!/^\d{0,3}$/.test(raw))return toast('ゲーム数を確認してください');let count=Number(raw)
+ call('game',{id:g?.id,title:title(),date,count,people:p,balances:Object.fromEntries(p.map(n=>[n,val(n)]))},()=>{month=date.slice(0,7);filter='all';$('scroll').scrollTop=0})}
+ paint()
+}
+function settings(){
+ sheet('設定',`<div class="account"><b>${user}</b><small>${admin()?'管理者':'メンバー'}</small></div>`+
+ (demo?link('見本のユーザー切替','switchUser()'):'')+
+ link(admin()?'メンバー・招待':'メンバー','members()')+link('精算記録','records()')+link('履歴とバックアップ','logs()')+link('詳細設定','advanced()')+link('ホーム',"location.assign('/')")+(demo?'':btn('ログアウト',"call('logout')",'secondary danger')))
+}
+function members(){
+ sheet('メンバー',M.map(n=>row(n,active.includes(n)?n===s.owner?'管理者':'参加中':admin()?btn('招待',"inviteName('"+n+"')",'mini'):'未登録')).join('')+(admin()?'<label>招待する名前<input maxlength="12" id="newname"></label>'+act('招待リンクを作成',"inviteName($('newname').value.trim())"):'') ,settings)
+}
+function inviteName(name){
+ call('invite',{name},x=>{
+ if(demo)return
+ let url=location.origin+location.pathname+'#'+new URLSearchParams({name,code:x.code})
+ sheet('招待リンク',row(name,'24時間有効')+'<input readonly id="url">'+act('コピー','')+(navigator.share?btn('共有',''):''),members)
+ $('url').value=url;$('body').querySelector('.primary').onclick=async()=>{try{await navigator.clipboard.writeText(url);toast('コピーしました')}catch{$('url').select()}}
+ if(navigator.share)$('body').querySelector('.secondary').onclick=()=>navigator.share({url}).catch(()=>{})
+ })
+}
+function records(i){
+ let id=games[i]?.g.id,html=''
+ for(let col of ['payments','repayments','offsets'])for(let r of [...s.db[col]].reverse()){
+ if(id&&![...r.debit||[],...r.credit||[],...r.items||[]].some(a=>[a.game,a.pos,a.neg].includes(id))&&![...r.targets||[],...r.targets2||[]].some(v=>s.db.payments.some(p=>v.payment===p.id&&[...p.debit,...p.credit].some(a=>a.game===id))))continue
+ let who=r.creditor||r.to||r.member
+ html+=row((r.member?esc(r.member)+' 相殺':esc(r.payer||r.from)+' → '+esc(who))+'<small>'+r.date+' '+esc(kind(r))+'</small>',yen(r.amount||r.items.reduce((t,a)=>t+a.amount,0))+(r.cancelled?'<small>取消済み</small>':who===user?btn('取消',"undo('"+col+"','"+r.id+"')",'mini subtle'):''))
+ }
+ if(id){
+ let x=ledger(reserved(s)).map.get(id)
+ let payees=pairs(x.r).filter(t=>t.from===user)
+ html=payees.map(t=>row(user+' → '+t.to, yen(t.amount)+btn('支払う',"pay({mode:'direct',from:user,to:'"+t.to+"',amount:"+t.amount+",only:'"+id+"'})",'mini'))).join('')+html
+ }
+ sheet('精算記録',html||'<div class="empty">記録なし</div>',id?()=>detail(i):settings)
+}
+function undo(col,id){if(confirm('この精算を取り消しますか？'))call('undo',{col,id})}
+function logs(){sheet('履歴とバックアップ',link('操作履歴','audit()')+link('削除履歴','deleted()')+link('バックアップを保存','backup()')+(admin()?link('データを読み込む','loadFile()'):''),settings)}
+function audit(){sheet('操作履歴',[...s.db.audit].reverse().map(a=>row(esc(a.label),dateStr(a.at))).join('')||'履歴なし',logs)}
+function deleted(){sheet('削除履歴',s.db.games.filter(g=>g.deleted).map(g=>row(g.date+' '+esc(g.title),admin()||g.author===user?btn('復元',"call('restore',{id:'"+g.id+"'})",'mini'):'')).join('')||'履歴なし',logs)}
+function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));a.download='精算管理-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+function loadFile(){let f=document.createElement('input');f.type='file';f.accept='.json';f.onchange=async()=>{try{const src=JSON.parse(await f.files[0].text()),modes={}
+ if(src.version===5)for(let t of src.payments)if(!t.cancelled&&t.payer!==t.debtor){let m=prompt(t.date+' '+t.payer+' '+yen(t.amount)+'\n立替 または 引受');if(!['立替','引受'].includes(m))return;modes[t.id]=m==='立替'?'advance':'assume'}
+ if(confirm('共有台帳に読み込みますか？'))call('import',{src,modes})}catch{toast('ファイルを確認してください')}};f.click()}
+function advanced(){
+ let l=ledger(reserved(s))
+ let others=tasks.filter(t=>t.mode==='direct'&&t.from!==user&&t.to!==user)
+ sheet('詳細設定','<h3>立替・引受</h3>'+ (others.map(t=>row(t.from+' → '+t.to+'<small>'+yen(t.amount)+'</small>',btn('立替',"special("+tasks.indexOf(t)+",'advance')",'mini')+btn('引受',"special("+tasks.indexOf(t)+",'assume')",'mini'))).join('')||'<div class="empty">対象なし</div>')+
+ l.loanOffers.filter(t=>[t.a,t.b].includes(user)).map(t=>link('立替相殺 '+yen(t.amount),"cross('"+(t.a===user?t.b:t.a)+"',"+t.amount+")")).join('')+
+ (admin()?btn('全データ削除','resetAll()','secondary danger'):''),settings)
+}
+function cross(to,amount){pay({from:user,to,amount,mode:'cross'})}
+function special(i,mode){pay({...tasks[i],mode})}
+function resetAll(){let confirm=prompt('収支と精算記録をすべて削除します\n「全削除」と入力');if(confirm==='全削除'){backup();call('reset',{confirm})}}
+function resize(){let v=visualViewport;document.documentElement.style.setProperty('--vh',(v?.height||innerHeight)+'px');document.documentElement.style.setProperty('--y',(v?.offsetTop||0)+'px')}
+window.visualViewport?.addEventListener('resize',resize);window.visualViewport?.addEventListener('scroll',resize);resize()
+document.onkeydown=e=>{if(e.key==='Escape')closeUI()}
+call('state')
+if(!demo)setInterval(()=>{if(loaded&&!document.hidden&&$('overlay').hidden)call('state')},5000)
+</script></body></html>
