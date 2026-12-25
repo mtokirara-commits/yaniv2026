@@ -1,8 +1,8 @@
-{
-  "name": "yaniv",
-  "private": true,
-  "type": "module",
-  "engines": { "node": "22.x" },
-  "scripts": { "start": "node server.js" },
-  "dependencies": { "firebase-admin": "^13.0.0" }
-}
+{  
+  "name": "yaniv",  
+  "private": true,  
+  "type": "module",  
+  "engines": { "node": "24.x" },  
+  "scripts": { "start": "node server.js" },  
+  "dependencies": { "firebase-admin": "^13.0.0" }  
+}  
