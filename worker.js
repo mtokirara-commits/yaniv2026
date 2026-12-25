@@ -36,9 +36,9 @@ export class Group{
  if(['login','signup'].includes(q.op)){
  let n=q.name;legal(n)
  let f=fails[n]||{count:0,until:now+300000};check(f.count<8,'5分後に再試行してください')
- check(typeof q.password==='string'&&q.password.length>=8&&q.password.length<=128,'パスワードは8〜128文字です')
+ check(typeof q.password==='string'&&q.password.length>=4&&q.password.length<=128,'パスワードは4〜128文字です')
  if(q.op==='signup'){
- if(!s){check(this.env.SETUP_KEY?.length>=20&&q.code===this.env.SETUP_KEY,'初期設定キーを確認してください');store.s=s=start(n)}
+ if(!s){store.s=s=start(n)}
  else{let h=await hash(q.code);check(invites[h]?.name===n&&!accounts[n],'招待が無効です');delete invites[h];if(!s.members.includes(n))add(s,n);s.rev++}
  let salt=key();accounts[n]={salt,pass:await derive(q.password,salt)}
  }else{

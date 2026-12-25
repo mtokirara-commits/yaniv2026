@@ -138,8 +138,8 @@ function openYani(){
 if(location.hash)history.replaceState(null,'',location.pathname)
 function login(setup){
  let join=setup||invite.has('code')
- $('app').innerHTML=`<main class="auth"><h1>精算管理</h1><section><h2>${setup?'管理者登録':join?'招待から登録':'ログイン'}</h2><form id="auth"><label>名前<input id="un" autocomplete="username" maxlength="12" required value="${esc(invite.get('name')||'')}" ${invite.has('name')?'readonly':''}></label><label>パスワード<input type="password" id="pw" autocomplete="${join?'new':'current'}-password" minlength="8" maxlength="128" required placeholder="8文字以上"></label>${setup?'<label>初期設定キー<input type="password" id="setup" required></label>':''}<button class="primary">${join?'登録':'ログイン'}</button></form></section></main>`
- $('auth').onsubmit=e=>{e.preventDefault();call(join?'signup':'login',{name:$('un').value.trim(),password:$('pw').value,code:setup?$('setup').value:invite.get('code')},()=>{invite.delete('code');invite.delete('name')})}
+ $('app').innerHTML=`<main class="auth"><h1>精算管理</h1><section><h2>${setup?'管理者登録':join?'招待から登録':'ログイン'}</h2><form id="auth"><label>名前<select id="un" required>${(invite.has('name')?[invite.get('name')]:['あやめ','まほ','おかぴ']).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select></label><label>パスワード<input type="password" id="pw" autocomplete="${join?'new':'current'}-password" minlength="4" maxlength="128" required placeholder="4文字以上"></label><button class="primary">${join?'登録':'ログイン'}</button></form></section></main>`
+ $('auth').onsubmit=e=>{e.preventDefault();call(join?'signup':'login',{name:$('un').value,password:$('pw').value,code:invite.get('code')},()=>{invite.delete('code');invite.delete('name')})}
 }
 let tasks=[],games=[]
 function period(n){let [y,m]=month.split('-').map(Number);let d=new Date(Date.UTC(y,m-1+n,1));month=d.toISOString().slice(0,7);render()}
@@ -235,7 +235,7 @@ function settings(){
  link(admin()?'メンバー・招待':'メンバー','members()')+link('精算記録','records()')+link('履歴とバックアップ','logs()')+link('詳細設定','advanced()')+link('ホーム',"location.assign('/')")+(demo?'':btn('ログアウト',"call('logout')",'secondary danger')))
 }
 function members(){
- sheet('メンバー',M.map(n=>row(n,active.includes(n)?n===s.owner?'管理者':'参加中':admin()?btn('招待',"inviteName('"+n+"')",'mini'):'未登録')).join('')+(admin()?'<label>招待する名前<input maxlength="12" id="newname"></label>'+act('招待リンクを作成',"inviteName($('newname').value.trim())"):'') ,settings)
+ sheet('メンバー',M.map(n=>row(n,active.includes(n)?n===s.owner?'管理者':'参加中':admin()?btn('招待',"inviteName('"+n+"')",'mini'):'未登録')).join('')+(admin()?'<label>招待する名前<select id="newname">'+['あやめ','まほ','おかぴ'].filter(n=>!M.includes(n)).map(n=>'<option>'+n+'</option>').join('')+'</select></label>'+act('招待リンクを作成',"inviteName($('newname').value.trim())"):'') ,settings)
 }
 function inviteName(name){
  call('invite',{name},x=>{
