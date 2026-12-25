@@ -3382,6 +3382,7 @@ function setSpecialOn(on){
   if (s.on === on) return;
   const snap = snapState();
   s.on = on;
+  if (on && !(s.amt > 0)){ s.amt = 5000; s.asaf = 10000; } // 特別ルールの初期値
   if (!on){ s.n = 5; s.amt = 0; s.asaf = 0; s.from = 1; s.repeat = true; } // OFFにしたら設定はなくなる
   if (on) s.from = state.screen === "game" ? state.rounds.length + 1 : 1; // ONにした次のゲームから数える
   logSpecialEvent(on ? `特別ルールをONにしました` : "特別ルールをOFFにしました");
@@ -3394,6 +3395,7 @@ function setSpecialField(key, raw){
   if (s[key] === n) return;
   const snap = snapState();
   s[key] = n;
+  if (key === "amt" && n > 0) s.asaf = n * 2;
   if (s.on) logSpecialEvent(`特別ルールを変更しました`);
   if (!commitSettingChange(snap, ["special"])) return;
   render();
@@ -4092,6 +4094,7 @@ function updateSetting(key, raw){
   const old = state.settings[key];
   const snap = snapState();
   state.settings[key] = n;
+  if (key === "moneyStep" && state.gameMode === "money" && state.asafMode === "custom") state.asafCustom = n * 2;
   logSettingChange(key, old, n);
   if (!commitSettingChange(snap, ["settings"])) return;
   render();
@@ -6388,6 +6391,10 @@ function onSpecialMoneyInput(el, ev){
   el.value = f;
   let pos = 0, cnt = 0; while (pos < f.length && cnt < before){ if (/\d/.test(f[pos])) cnt++; pos++; }
   try{ el.setSelectionRange(pos, pos); }catch(e){}
+  if ((el.getAttribute("onchange") || "").includes("'amt'") && digits){
+    const a = [...document.querySelectorAll(".sx-spf input")].find(x => (x.getAttribute("onchange") || "").includes("'asaf'"));
+    if (a) a.value = (Number(digits) * 2).toLocaleString();
+  }
   updateStartReady();
 }
 function specialReady(useState){
@@ -6407,6 +6414,7 @@ function updateStartReady(){
 }
 function setAsafMode(m){
   state.asafMode = m;
+  if (m === "custom" && !state.asafCustom) fillAsafDouble();
   document.querySelectorAll("#asafModeChips .sx-radio").forEach(b => b.classList.toggle("on", b.dataset.m === m));
   const row = document.getElementById("asafCustomRow");
   if (row) row.style.display = m === "custom" ? "flex" : "none";
@@ -6450,9 +6458,16 @@ function onStakeInput(el, ev){
   setCaret(); requestAnimationFrame(setCaret); setTimeout(setCaret, 40);
   setStake(n);
 }
+function fillAsafDouble(){
+  state.asafCustom = (state.setupStake || 0) * 2;
+  const el = document.querySelector("#asafCustomRow input");
+  if (el) el.value = state.asafCustom ? state.asafCustom.toLocaleString() : "";
+}
 function setStake(raw){
   const n = Math.round(Number(toHalfDigits(raw).replace(/[^\d]/g, "")));
+  const prevStake = state.setupStake || 0;
   state.setupStake = (Number.isFinite(n) && n > 0) ? n : 0;
+  if (state.setupStake && state.setupStake !== prevStake) fillAsafDouble();
   document.querySelectorAll("#stakeChips button").forEach(b => b.classList.toggle("on", Number(b.dataset.v) === state.setupStake));
   refreshExplain(); updateStartReady();
 }
@@ -11988,3 +12003,8 @@ html body [data-live="on"] .yc-avatar{outline:2px solid transparent;outline-offs
 </script>
 </body>
 </html>
+
+<style id="land-title-size">
+/* 横画面の「現在の結果」を小さく。75%の数字で大きさを調整できる */
+html body .land-screen .land-top .yc-title{zoom:.75!important}
+</style>
