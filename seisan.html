@@ -50,11 +50,18 @@ section{padding-inline:2px!important}
 .primary{background:linear-gradient(110deg,#5a50b8,#7446a8)!important;border:0!important;border-radius:8px!important;color:#fff!important;box-shadow:none!important}
 .sheet{border-radius:12px 12px 0 0!important}.sheet h2{text-align:center;font-weight:600}
 </style><style id="sheet-fix">
-/* 日付：文字は自前で表示し、透明な入力欄を重ねる（iPhoneのずれ対策） */
-.datebox{display:block;position:relative;height:45px;margin-top:4px}
-.datebox>span{display:flex;align-items:center;justify-content:center;height:100%;font-size:16px;color:#f2f0ff;background:#ffffff14;border:1px solid #ffffff12;border-radius:8px}
-.datebox input[type=date]{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}
-.datebox:focus-within>span{border-color:#8d7ff0}
+/* 日付：標準の入力欄は使わず、ボタンと小さいカレンダーにする */
+.datefield{margin-bottom:10px}
+.datefield>span{display:block;font-size:12px;color:#d8d5f5}
+.datebtn{display:flex;align-items:center;justify-content:center;width:100%;height:45px;margin-top:4px;font-size:16px;background:#ffffff14;border:1px solid #ffffff12;border-radius:8px}
+.calwrap{position:relative;z-index:2}
+.cal{position:absolute;left:0;top:-4px;width:min(100%,264px);padding:6px;background:#34327599;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid #a09beb61;border-radius:12px;box-shadow:0 12px 32px #0008}
+.cal .head{display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:13px}
+.cal .head button{width:36px;height:30px;font-size:18px}
+.cal .days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:13px}
+.cal .days span{font-size:10px;color:#bcb7e0;padding:2px 0}
+.cal .days button{height:32px;border-radius:7px}
+.cal .days .on{background:#6b5bd0;color:#fff;font-weight:600}
 /* 見出し：戻るボタンがないときも中央に */
 .sheet header #back[hidden]{display:block!important;visibility:hidden}
 /* パネルの色 */
@@ -62,6 +69,128 @@ section{padding-inline:2px!important}
 .sheet header{background:#303863!important}
 .sheet .stick{background:#211f52!important}
 .sheet label,.sheet small,.sheet .text,.sheet .unit span{color:#d8d5f5!important}
+</style><style id="cards">
+/* 区切り：背景色・枠・線 */
+.hero,section,.account{background:#ffffff0d!important;border:1px solid #a09beb4d!important;border-radius:14px!important}
+.hero{padding:12px 8px 16px!important}
+section{padding:13px 12px!important}
+section h2{padding-bottom:9px;margin-bottom:4px;border-bottom:1px solid #a09beb4d}
+.tabs{margin:9px 0 0}
+.entry{margin-top:10px;padding:11px 8px 12px!important;background:#0c0c2e66;border:1px solid #a09beb40!important;border-radius:11px}
+.entry:last-child{padding-bottom:12px!important}
+.figs>div+div{border-left:1px solid #a09beb40}
+.entry .bar{padding-bottom:8px;border-bottom:1px solid #a09beb33}
+.sheet .two,#gf>label{margin:0}
+#gf h3{margin:12px 0 9px}
+#gf>.bar:has(h3){margin-top:4px;border-top:1px solid #a09beb4d}
+#inputs{border:1px solid #a09beb4d;border-radius:12px;background:#0c0c2e59;padding:0 8px}
+#inputs:empty{display:none}
+#inputs .inputrow{margin:0;padding:8px 0}
+#inputs .inputrow+.inputrow{border-top:1px solid #a09beb40}
+#gf>#inputs+.bar{margin:8px 0 0;padding:0 4px}
+.sg{background:#8ac4ff2b!important;color:#8ac4ff!important;border:1px solid #8ac4ff80}
+.sg.neg{background:#ff9aab2b!important;color:#ff9aab!important;border-color:#ff9aab80}
+
+/* 線は薄く、文字は小さく */
+.entry .figs>div+div{border-left-color:#a09beb1f}
+.entry .bar{border-bottom-color:#a09beb1a}
+section .line+.line{border-top-color:#a09beb1f!important}
+main section h2{font-size:13px}main section h2 small{font-size:10px}
+main section .line{font-size:13px;min-height:44px}main section .line small{font-size:11px}
+.entry .bar{font-size:12px}.entry .bar small{font-size:11px}.entry em{font-size:10px;line-height:20px}
+.empty{font-size:12px}
+/* 切り替え：線との間をあけ、ボタン同士が重ならないように */
+.tabs{margin:12px 0 2px!important;padding:0!important;gap:6px}
+.segments{gap:6px}
+.segments .sel,.tabs .sel{box-shadow:none!important}
+/* 金額の色：どの画面・状態でもプラス=青、マイナス=赤 */
+.plus{color:#5eaaff!important}.minus{color:#ee8f98!important}
+.sg{background:#5eaaff26!important;color:#5eaaff!important;border-color:#5eaaff80!important}
+.sg.neg{background:#ee8f9826!important;color:#ee8f98!important;border-color:#ee8f9880!important}
+.entry em{color:#fff!important;background:#8d7ff040!important;border:1px solid #a99cff;border-radius:20px;padding:0 9px}
+/* 履歴の見出し：左に日付と状態、右に内容とゲーム数 */
+.entry .when{display:flex;align-items:center;gap:8px;flex:none}
+.entry .what{text-align:right;min-width:0}
+/* 履歴をコンパクトに */
+.entry{margin-top:7px!important;padding:5px 8px 6px!important}
+.entry:last-child{padding-bottom:6px!important}
+.entry .bar{padding-bottom:3px}
+.entry .figs{margin-top:4px;row-gap:5px}
+.entry .figs>div{gap:0;line-height:1.35}
+.entry .figs span{font-size:10px}
+.entry .figs b{font-size:13px}
+.entry .figs b.long{font-size:11px}
+.entry em{line-height:17px}
+/* 日付を濃く、内容を控えめに */
+.entry .when small{font-size:12px;font-weight:600;color:#f2f0ff!important}
+.entry .what b,.entry .what small{font-size:11px;font-weight:400;color:#8f93ad!important}
+/* 履歴の1件ごとの区切り（枠・背景・線）はなし */
+.entry,.entry+.entry{border:0!important;background:transparent!important;border-radius:0!important}
+.entry{padding-inline:0!important}
+/* 履歴の配置：見出し1行＋名前と金額の3列。1件ごとは余白で分ける */
+main section .entry{margin-top:14px!important;padding:0 4px!important}
+.entry .bar{padding-bottom:0;border-bottom:0;align-items:baseline}
+.entry .figs{margin-top:5px;row-gap:6px}
+.entry .figs>div{gap:0;line-height:1.3;border-left:0!important}
+.entry .figs span{font-size:10px}
+.entry .figs b,.entry .figs b.long{font-size:14px}
+.entry .figs b.huge{font-size:11px}
+/* 内容とゲーム数は日付の横に小さく */
+.entry .bar{justify-content:flex-start;gap:7px}
+.entry .what{text-align:left}
+.entry .what b,.entry .what small{font-size:9.5px}
+/* 未精算：線はタイトルの下だけ */
+main section .line+.line{border-top:0!important}
+/* 背景が見えるように、枠の中は透明にする */
+main section,main section.hero{background:transparent!important}
+/* 線をなくし、余白を広げる */
+main section{padding:20px 16px!important;margin-bottom:18px}
+main section h2,main section:not(.hero) h2{border-bottom:0!important;padding-bottom:0;margin-bottom:14px}
+main section .line{background:#ffffff0d;border-radius:12px;padding:10px 12px!important;min-height:56px}
+main section .line+.line{margin-top:10px}
+main section.hero{padding:18px 8px 22px!important}
+.tabs{margin:0!important}
+main section .entry{margin-top:24px!important}
+.entry .figs{margin-top:10px}
+.entry .figs>div{gap:3px}
+main section .empty{padding-top:6px}
+/* 収支登録：右下の丸ボタン */
+#app>footer{position:fixed;right:max(18px,calc(50% - 227px));bottom:calc(env(safe-area-inset-bottom) + 18px);padding:0;z-index:2}
+#app>footer .primary{width:74px;height:74px;border-radius:50%!important;font-size:40px;font-weight:400;line-height:1;box-shadow:0 8px 22px #0008!important}
+#app>main{padding-bottom:110px}
+/* 文字を大きく */
+main section h2{font-size:17px!important}main section h2 small{font-size:12px!important}
+main section .line{font-size:16px!important}main section .line small{font-size:12px!important}
+main section .mini{font-size:15px}
+.segments button,.tabs button{font-size:14px}
+.hero .figs span{font-size:14px}
+.entry .when small{font-size:16px!important}
+.entry .what b,.entry .what small{font-size:12px!important}
+.entry .figs span{font-size:13px!important}
+.entry .figs b,.entry .figs b.long{font-size:clamp(13px,15cqw,17px)!important}
+.entry .figs b.huge{font-size:13px!important}
+.empty{font-size:14px!important}
+/* 見やすさ：下地を濃く、薄い文字を明るく、枠線は控えめに */
+main section,main section.hero{background:#0b0b26b3!important;border-color:#a09beb26!important}
+main section .line{background:#ffffff12}
+main section h2 small,.entry .what b,.entry .what small{color:#c3c0e2!important}
+.hero .figs span,.entry .figs span,.tabs button:not(.sel),.segments button:not(.sel){color:#e2e0f6!important}
+.hero .figs>div+div{border-left-color:#a09beb26!important}
+/* デザインC */
+html body main section,html body main section.hero{border:0!important;box-shadow:none!important}
+html body main section .mini{border:0!important;border-radius:20px!important;padding:0 16px!important;min-height:36px}
+html body .segments button,html body .tabs button{border:0!important;box-shadow:none!important}
+html body #yss{display:none}
+html body main section,html body main section.hero{background:#ffffff0f!important;border-radius:24px!important}
+html body main section.hero{background:linear-gradient(140deg,#5b4bb5,#33286e)!important}
+html body .hero .figs>div+div{border:0!important}
+html body .hero .plus{color:#bcd9ff!important}html body .hero .minus{color:#ffc3ca!important}
+html body .segments button,html body .tabs button{background:transparent!important;border-radius:20px!important}
+html body .segments .sel,html body .tabs .sel{background:#ffffff2e!important}
+html body main section .line{background:transparent!important;padding-inline:2px!important}
+html body main section .mini{background:#7c6cf0!important;color:#fff!important}
+/* 入力画面と通知は「＋」ボタンより手前に出す */
+#overlay{z-index:10}#toast{z-index:11}
 </style><body><div id="app"></div><div id="overlay" hidden><div class="sheet" role="dialog" aria-modal="true"><header><button class="round" id="back" onclick="back()" aria-label="戻る">‹</button><h2 id="title"></h2><button class="round" onclick="closeUI()" aria-label="閉じる">×</button></header><div id="body"></div></div></div><div id="toast" role="alert" hidden></div><script>
 const LIM=9999999,IDRE=/^[\w.:-]{1,80}$/
 let M=[]
@@ -216,10 +345,10 @@ function render(){
  <main id="scroll"><section class="hero"><div class="bar">${scope==='month'?`<div class="date"><button onclick="period(-1)" ${month==='1900-01'?'disabled':''}>‹</button>${month.slice(0,4)}年${+month.slice(5)}月<button onclick="period(1)" ${month>=today().slice(0,7)?'disabled':''}>›</button></div>`:'<b>累計収支</b>'}<div class="segments">${['月間','全期間'].map((t,i)=>btn(t,"scope='"+['month','all'][i]+"';render()",scope===['month','all'][i]?'sel':'')).join('')}</div></div>
  <div class="figs" style="--cols:${cols(M.length)}">${M.map(n=>`<div><span>${n}</span>${money(totals[n])}</div>`).join('')}</div></section>
  ${wait.length?`<section><h2>受取待ち <small>${wait.length}件</small></h2>${wait.map((v,i)=>row(`<b>${v.by} → ${v.to}</b><small>${kind(v.record)}</small>`,yen(v.record.amount)+(v.to===user?btn(v.record.offset?'承認':'受取','receive('+i+')','mini'):v.by===user?btn('取消','withdraw('+i+')','mini subtle'):''))).join('')}</section>`:''}
- <section ${wait.length&&!tasks.length&&!off?'hidden':''}><h2>未精算 <small>全期間</small></h2>${tasks.map((t,i)=>row(`<b>${t.from} → ${t.to}</b>${t.mode==='loan'?'<small>返済</small>':''}`,yen(t.amount)+(t.from===user?btn('支払う','pay(tasks['+i+'])','mini'):''))).join('')||(!off?'<div class="empty">'+(wait.length?'追加の支払いなし':'未精算なし')+'</div>':'')}${off?row('相殺可能',yen(off.amount)+btn('相殺','offset()','mini')):''}</section>
+ <section ${wait.length&&!tasks.length&&!off?'hidden':''}><h2>未精算 <small>全期間</small></h2>${tasks.map((t,i)=>row(`<b>${t.from} → ${t.to}</b>${t.mode==='loan'?'<small>返済</small>':''}`,yen(t.amount)+btn('精算',t.from===user?'pay(tasks['+i+'])':"toast('精算不可')",'mini'))).join('')||(!off?'<div class="empty">'+(wait.length?'追加の支払いなし':'未精算なし')+'</div>':'')}${off?row('相殺可能',yen(off.amount)+btn('相殺','offset()','mini')):''}</section>
  <section><h2>収支履歴 <small>${counts?counts+'G':''}</small></h2><div class="segments tabs">${['すべて','未精算','精算済み'].map((t,i)=>btn(t,"filter='"+['all','open','paid'][i]+"';render()",filter===['all','open','paid'][i]?'sel':'')).join('')}</div>
- ${games.map((x,i)=>`<button class="entry" onclick="detail(${i})"><div class="bar"><span><small>${scope==='all'?x.g.date:md(x.g.date)}</small> <b>${esc(x.g.title)}</b> <small>${x.g.count?x.g.count+'G':''}</small></span><em class="${done(x)?'paid':''}">${done(x)?'精算済み':pending(x)?'受取待ち':owing(x)?'立替中':x.part?'一部精算':'未精算'}</em></div><div class="figs" style="--cols:${cols(x.g.people.length)}">${x.g.people.map(n=>`<div><span>${esc(n)}</span>${money(x.g.balances[n])}</div>`).join('')}</div></button>`).join('')||'<div class="empty">履歴なし</div>'}</section></main>
- <footer>${act('＋　収支を登録','gameForm()')}</footer>`
+ ${games.map((x,i)=>`<button class="entry${done(x)?' faded':''}" onclick="detail(${i})"><div class="bar"><span class="when"><small>${scope==='all'?x.g.date:md(x.g.date)}</small>${done(x)?'':pending(x)?'<em>受取待ち</em>':owing(x)?'<em>立替中</em>':x.part?'<em>一部精算</em>':''}</span><span class="what"><b>${esc(x.g.title)}</b> <small>${x.g.count?x.g.count+'G':''}</small></span></div><div class="figs" style="--cols:${cols(x.g.people.length)}">${x.g.people.map(n=>`<div><span>${esc(n)}</span>${money(x.g.balances[n])}</div>`).join('')}</div></button>`).join('')||'<div class="empty">履歴なし</div>'}</section></main>
+ <footer><button type="button" class="primary" aria-label="収支を登録" onclick="gameForm()">＋</button></footer>`
  $('scroll').scrollTop=top
 }
 function cols(n){return n<=3?n:n===4?2:3}
@@ -230,7 +359,7 @@ function receive(i){
 function withdraw(i){if(confirm('申請を取り消しますか？'))call('withdraw',{id:s.waiting[i].id})}
 function offset(){if(confirm('未払いと未回収を相殺しますか？'))call('offset')}
 function pay(t){
- sheet(t.mode==='cross'?'立替相殺':'支払い',row(user+' → '+t.to,kind({mode:t.mode==='loan'?null:t.mode,debtor:t.from,offset:t.mode==='cross'}))+`<label>金額<div class="unit"><input id="amount" inputmode="numeric" value="${t.amount}"><span>円</span></div></label><div id="send"></div>`)
+ sheet(t.mode==='cross'?'立替相殺':'精算',row(user+' → '+t.to,kind({mode:t.mode==='loan'?null:t.mode,debtor:t.from,offset:t.mode==='cross'}))+`<label>金額<div class="unit"><input id="amount" inputmode="numeric" value="${t.amount}"><span>円</span></div></label><div id="send"></div>`)
  $('send').innerHTML=act(t.mode==='cross'?'相殺を申請':'支払った','')
  $('send').firstChild.onclick=()=>{let raw=$('amount').value.normalize('NFKC').replace(/,/g,'');let a=/^\d+$/.test(raw)?Number(raw):0;if(!Number.isInteger(a)||a<1||a>t.amount)return toast('金額を確認してください');call('send',{...t,amount:a})}
 }
@@ -246,14 +375,27 @@ function gameForm(g,pre){
  let p=src?[...src.people]:[user],signed={...src?.balances},last=[],auto=null,vals={},sign={}
  for(let n of M){sign[n]=signed[n]<0?-1:1;vals[n]=signed[n]?String(Math.abs(signed[n])):''}
  const options=['ヤニブ','オンラインヤニブ','手入力'],custom=src&&!options.slice(0,2).includes(src.title)
- sheet(g?'収支を編集':'収支を登録',`<form id="gf"><div class="two"><label>日付<span class="datebox"><span id="gdv" aria-hidden="true"></span><input type="date" id="gd" max="${today()}" required value="${src?.date||today()}"></span></label><label>ゲーム数<div class="unit"><input inputmode="numeric" id="gn" maxlength="3" placeholder="0" value="${src?.count||''}"><span>G</span></div></label></div>
+ sheet(g?'収支を編集':'収支を登録',`<form id="gf"><div class="two"><div class="datefield"><span>日付</span><button type="button" class="datebtn" id="gdb" aria-expanded="false"></button><input type="hidden" id="gd" value="${src?.date||today()}"></div><label>ゲーム数<div class="unit"><input inputmode="numeric" id="gn" maxlength="3" placeholder="0" value="${src?.count||''}"><span>G</span></div></label></div>
+ <div class="calwrap"><div class="cal" id="cal" hidden></div></div>
  <label>内容<select id="gt">${options.map((t,i)=>`<option ${(custom?i===2:t===src?.title)?'selected':''}>${t}</option>`).join('')}</select></label>
  <input id="free" placeholder="内容を入力" maxlength="18" value="${custom?esc(src.title):''}">
  <div class="bar"><h3>参加メンバー</h3>${btn('全員','', 'text')}</div><div class="chips" id="chips"></div><div id="inputs"></div>
  <div class="bar"><span id="sum"></span>${btn('金額をクリア','','text')}</div><div class="stick"><button id="save" class="primary">${g?'保存':'登録'}</button></div></form>`)
- const showDate=()=>$('gdv').textContent=$('gd').value.replace(/-/g,'/')
- $('gd').oninput=$('gd').onchange=showDate;showDate()
- $('gd').onclick=()=>{try{$('gd').showPicker()}catch{}}
+ let view
+ const showDate=()=>$('gdb').textContent=$('gd').value.replace(/-/g,'/')
+ function drawCal(){
+ const [y,m]=view.split('-').map(Number),head=new Date(Date.UTC(y,m-1,1)).getUTCDay(),len=new Date(Date.UTC(y,m,0)).getUTCDate()
+ let cells=[...'日月火水木金土'].map(w=>`<span>${w}</span>`).join('')+'<span></span>'.repeat(head)
+ for(let n=1;n<=len;n++){const d=view+'-'+String(n).padStart(2,'0');cells+=`<button type="button" data-d="${d}" class="${d===$('gd').value?'on':''}" ${d>today()?'disabled':''}>${n}</button>`}
+ $('cal').innerHTML=`<div class="head"><button type="button" data-n="-1" aria-label="前の月" ${view<='1900-01'?'disabled':''}>‹</button>${y}年${m}月<button type="button" data-n="1" aria-label="次の月" ${view>=today().slice(0,7)?'disabled':''}>›</button></div><div class="days">${cells}</div>`
+ }
+ const openCal=on=>{$('cal').hidden=!on;$('gdb').setAttribute('aria-expanded',on)}
+ $('gdb').onclick=()=>{view=$('gd').value.slice(0,7);drawCal();openCal($('cal').hidden)}
+ $('gf').onclick=e=>{const path=e.composedPath();if(!path.includes($('cal'))&&!path.includes($('gdb')))openCal(false)}
+ $('cal').onclick=e=>{const b=e.target.closest('button');if(!b)return
+ if(b.dataset.d){$('gd').value=b.dataset.d;showDate();openCal(false)}
+ else{const [y,m]=view.split('-').map(Number);view=new Date(Date.UTC(y,m-1+Number(b.dataset.n),1)).toISOString().slice(0,7);drawCal()}}
+ showDate()
  const title=()=>$('gt').selectedIndex===2?$('free').value.trim():$('gt').value
  const val=n=>sign[n]*Number(vals[n]||0)
  function calc(){
@@ -317,7 +459,7 @@ function records(i){
  if(id){
  let x=ledger(reserved(s)).map.get(id)
  let payees=pairs(x.r).filter(t=>t.from===user)
- html=payees.map(t=>row(user+' → '+t.to, yen(t.amount)+btn('支払う',"pay({mode:'direct',from:user,to:'"+t.to+"',amount:"+t.amount+",only:'"+id+"'})",'mini'))).join('')+html
+ html=payees.map(t=>row(user+' → '+t.to, yen(t.amount)+btn('精算',"pay({mode:'direct',from:user,to:'"+t.to+"',amount:"+t.amount+",only:'"+id+"'})",'mini'))).join('')+html
  }
  sheet('精算記録',html||'<div class="empty">記録なし</div>',id?()=>detail(i):settings)
 }
