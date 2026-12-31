@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url'
 import {initializeApp,cert} from 'firebase-admin/app'
 import {getDatabase} from 'firebase-admin/database'
 import {Group} from './worker.js'
+import {createHistoryAPI} from './history-api.js'
 
 initializeApp({
   credential:cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)),
@@ -36,6 +37,13 @@ const api=req=>{
   return run
 }
 
+// 同じ精算アカウントの登録メンバーだけが、全員共通の終了済み履歴にアクセスできる。
+const historyAPI=createHistoryAPI(getDatabase().ref('parentHistory/v1/entries'),async request=>{
+  const auth=await api(new Request(new URL('/api',request.url),{method:'POST',headers:request.headers,body:JSON.stringify({op:'historyAuth'})}))
+  if(!auth.ok)return null
+  const x=await auth.json()
+  return x.user||null
+})
 const root=path.dirname(fileURLToPath(import.meta.url))
 // 公開するのはこの一覧のファイルだけ
 const pages={'/':'index.html','/index.html':'index.html','/oya/':'oya.html','/oya/index.html':'oya.html',
@@ -49,14 +57,14 @@ http.createServer(async(q,r)=>{
   r.setHeader('Cache-Control','no-cache')
   try{
     const url=new URL('https://'+q.headers.host+q.url)
-    if(url.pathname==='/api'){
+    if(url.pathname==='/api'||url.pathname==='/history-api'){
       let body=[],size=0
       for await(const c of q){size+=c.length;if(size>5e6){r.writeHead(413);return r.end()}body.push(c)}
       const req=new Request(url,{method:q.method,headers:q.headers,body:['GET','HEAD'].includes(q.method)?undefined:Buffer.concat(body)})
       // worker.js の入口と同じチェック
       const ok=q.method==='POST'&&q.headers.origin===url.origin&&q.headers['content-type']==='application/json'
       if(!ok){r.writeHead(403,{'Content-Type':'application/json'});return r.end('{"error":"アクセスできません"}')}
-      const res=await api(req)
+      const res=await (url.pathname==='/history-api'?historyAPI(req):api(req))
       r.writeHead(res.status,Object.fromEntries(res.headers))
       return r.end(await res.text())
     }
@@ -72,7 +80,7 @@ http.createServer(async(q,r)=>{
     r.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'})
     r.end(data)
   }catch(e){
-    if(q.url.startsWith('/api')){console.error(e);r.writeHead(500,{'Content-Type':'application/json'});r.end('{"error":"保存できませんでした"}')}
+    if(q.url.startsWith('/api')||q.url.startsWith('/history-api')){console.error(e);r.writeHead(500,{'Content-Type':'application/json'});r.end('{"error":"保存できませんでした"}')}
     else{r.writeHead(404);r.end('Not found')}
   }
 }).listen(process.env.PORT||3000)

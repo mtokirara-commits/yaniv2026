@@ -46,6 +46,7 @@ export class Group{
  }
  delete fails[n];cookie=key();user=n;sessions[await hash(cookie)]={user,until:now+2592000000};save()
  }else if(!user)return reply({out:true,setup:!s})
+ else if(q.op==='historyAuth'){return accounts[user]&&s?.members.includes(user)?reply({user}):reply({out:true},undefined,401)}
  else if(q.op==='state'){if(q.rev===s.rev&&q.user===user)return reply({same:true})}
  else{
  check(q.rev===s.rev&&q.user===user,'更新があります　開き直してください')

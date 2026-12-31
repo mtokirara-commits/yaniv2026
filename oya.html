@@ -5064,7 +5064,7 @@ function restoreRound(id){
   render();
 }
 
-function openModal(name){ state.delConfirm = null; state.modal = name; render(); if (name === "rounds"){ const el = document.querySelector(".round-list"); if (el) el.scrollTop = 0; const mb = document.querySelector("#modalEl .modal-body"); if (mb) mb.scrollTop = 0; const am = document.querySelector("#modalEl .app-modal"); if (am) am.scrollTop = 0; } }
+function openModal(name){ state.delConfirm = null; state.modal = name; render(); if(name === 'sessions' || name === 'sync') syncNow(true); if (name === "rounds"){ const el = document.querySelector(".round-list"); if (el) el.scrollTop = 0; const mb = document.querySelector("#modalEl .modal-body"); if (mb) mb.scrollTop = 0; const am = document.querySelector("#modalEl .app-modal"); if (am) am.scrollTop = 0; } }
 function modalX(){
   const m = state.modal;
   if (m === "merge") return cancelMergeModal();
@@ -5779,8 +5779,9 @@ function confirmDeleteSession(){
   if (!refreshOrAlert()){ state.modal = "sessions"; render(); return; }
   if (!state.sessions.some(z => z.id === sid) || isInProgressId(sid)){ state.modal = "sessions"; render(); return; }
   const prev = state.sessions;
+  if (!rememberSharedDelete(sid)){ state.delSessionId = sid; render(); alert("削除の同期記録を保存できませんでした。"); return; }
   state.sessions = prev.filter(z => z.id !== sid);
-  if (!persistSessions()){ state.sessions = prev; state.delSessionId = sid; render(); alert("保存に失敗しました。削除されていません。"); return; }
+  if (!persistSessions()){ forgetSharedDelete(sid); state.sessions = prev; state.delSessionId = sid; render(); alert("保存に失敗しました。削除されていません。"); return; }
   state.sessionId = null; state.openRound = null; state.modal = "sessions"; render();
 }
 // 結果を画像（PNG）にして保存・共有する。外部ライブラリは使わず canvas に直接描く
@@ -5896,142 +5897,151 @@ async function importHistoryFile(file){
   render();
   alert(`${add.length}件を追加しました`);
 }
-// ===== 合言葉で端末間同期（Firebase Realtime Database のREST。合言葉のハッシュを保存場所にする） =====
-const SYNC_CFG_KEY = "yaniv_sync_cfg_v1";
-function syncCfg(){
-  try{ const c = JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || "null"); return c && c.url && c.phrase ? c : null; }catch(e){ return null; }
-}
-function sha256Hex(str){
-  const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
-  const b = new TextEncoder().encode(str), l = b.length, n = ((l + 9 + 63) >> 6) << 6, m = new Uint8Array(n);
-  m.set(b); m[l] = 0x80;
-  const dv = new DataView(m.buffer); dv.setUint32(n - 4, (l * 8) >>> 0); dv.setUint32(n - 8, Math.floor(l * 8 / 4294967296));
-  let h = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
-  const rr = (x, k) => (x >>> k) | (x << (32 - k)), w = new Uint32Array(64);
-  for (let o = 0; o < n; o += 64){
-    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
-    for (let i = 16; i < 64; i++){
-      const s0 = rr(w[i-15],7) ^ rr(w[i-15],18) ^ (w[i-15] >>> 3), s1 = rr(w[i-2],17) ^ rr(w[i-2],19) ^ (w[i-2] >>> 10);
-      w[i] = (w[i-16] + s0 + w[i-7] + s1) >>> 0;
-    }
-    let [a,b2,c,d,e,f,g,hh] = h;
-    for (let i = 0; i < 64; i++){
-      const S1 = rr(e,6) ^ rr(e,11) ^ rr(e,25), ch = (e & f) ^ (~e & g), t1 = (hh + S1 + ch + K[i] + w[i]) >>> 0;
-      const S0 = rr(a,2) ^ rr(a,13) ^ rr(a,22), mj = (a & b2) ^ (a & c) ^ (b2 & c), t2 = (S0 + mj) >>> 0;
-      hh = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b2; b2 = a; a = (t1 + t2) >>> 0;
-    }
-    h = [h[0]+a,h[1]+b2,h[2]+c,h[3]+d,h[4]+e,h[5]+f,h[6]+g,h[7]+hh].map(v => v >>> 0);
-  }
-  return h.map(v => v.toString(16).padStart(8, "0")).join("");
-}
-const syncKey = (phrase) => sha256Hex("yaniv-sync:" + String(phrase).trim());
-// 変更の新しさ：更新・アーカイブ・過去回の編集の最新日時
+// ===== 親機の終了済み履歴を全端末で共有 =====
+// 同一サイトの精算アカウントで認証する。合言葉・DB URLの入力は不要。
+const SHARED_DELETE_PREFIX="yaniv_shared_delete_v1_";
+var _syncTimer, _syncAgain=false, _syncAuth=false, _syncLastOk=false;
+function sharedId(x){const id=String(x);return /^[1-9][0-9]{0,15}$/.test(id)&&Number.isSafeInteger(Number(id))?id:null;}
 function sessVer(x){
-  let v = String(x.endedAt || x.startedAt || "");
-  [x.updatedAt, x.archivedAt].forEach(t => { if (t && String(t) > v) v = String(t); });
-  (x.edits || []).forEach(e => { if (e && e.at && String(e.at) > v) v = String(e.at); });
+  let v=String(x.endedAt||x.startedAt||"");
+  [x.updatedAt,x.archivedAt].forEach(t=>{if(t&&String(t)>v)v=String(t);});
+  (x.edits||[]).forEach(e=>{if(e&&e.at&&String(e.at)>v)v=String(e.at);});
   return v;
 }
-// 端末の履歴と同期先をまとめる（同じゲームは新しいほうを採用／片方にしかないものは両方に追加）
-function mergeSyncSessions(local, remoteMap, liveId){
-  const out = new Map(); local.forEach(x => out.set(String(x.id), x));
-  const remote = new Map(); let pulled = 0;
-  Object.values(remoteMap || {}).forEach(v => {
-    let r; try{ r = typeof v === "string" ? JSON.parse(v) : null; }catch(e){ return; }
-    if (!validSessionData(r)) return;
-    const id = String(r.id); remote.set(id, r);
-    if (id === String(liveId)) return;
-    const l = out.get(id);
-    if (!l){ out.set(id, r); pulled++; }
-    else if (l.endedAt && sessVer(r) > sessVer(l)){ out.set(id, r); pulled++; }
-  });
-  const up = {}; let pushed = 0;
-  out.forEach((x, id) => {
-    if (!x.endedAt) return; // 進行中・中断中は同期しない
-    const rv = remote.get(id);
-    if (!rv || sessVer(x) > sessVer(rv)){ up["g" + id] = JSON.stringify(x); pushed++; }
-  });
-  const merged = [...out.values()].sort((a, b) => String(sessEndAt(b)).localeCompare(String(sessEndAt(a))));
-  return { merged, up, pulled, pushed };
+function sharedDeletes(){
+  return Object.keys(localStorage).filter(k=>k.startsWith(SHARED_DELETE_PREFIX)).map(k=>sharedId(k.slice(SHARED_DELETE_PREFIX.length))).filter(Boolean);
 }
-let _syncTimer = null;
+function rememberSharedDelete(id){
+  const k=SHARED_DELETE_PREFIX+sharedId(id);
+  if(!sharedId(id))return false;
+  try{localStorage.setItem(k,"1");return localStorage.getItem(k)==="1";}catch(e){return false;}
+}
+function forgetSharedDelete(id){try{localStorage.removeItem(SHARED_DELETE_PREFIX+id);}catch(e){}}
+function sharedRecords(){
+  const rows=new Map();
+  for(const s of state.sessions){
+    if(!s||!s.endedAt||!validSessionData(s)||isInProgressId(s.id))continue;
+    const id=sharedId(s.id);if(!id)continue;
+    const clean={...s,id:Number(id)};delete clean.savedSnap;delete clean.liveRev;
+    rows.set(id,clean);
+  }
+  return rows;
+}
 function scheduleSync(){
-  if (state.syncing || !syncCfg()) return;
-  clearTimeout(_syncTimer); _syncTimer = setTimeout(() => syncNow(true), 4000);
+  if(state.syncing){_syncAgain=true;return;}
+  clearTimeout(_syncTimer);_syncTimer=setTimeout(()=>syncNow(true),1500);
 }
-function syncUiRender(){ if (["sync", "sessions", "stats", "sessionDetail"].includes(state.modal)) render(); }
-async function syncNow(silent){
-  const cfg = syncCfg();
-  if (!cfg){ if (!silent) openModal("sync"); return; }
-  if (state.syncing) return;
-  if (silent ? !refreshSessions() : !refreshOrAlert()) return;
-  state.syncing = true;
-  if (!silent){ state.syncStatus = "同期中…"; syncUiRender(); }
-  let changed = false;
+function syncUiRender(){if(["sync","sessions","stats","sessionDetail"].includes(state.modal))render();}
+function sharedSyncLabel(){
+  return _syncAuth?"ログインして同期":state.syncing?"同期中…":_syncLastOk?"同期済み":state.syncOk===false?"同期未完了":"履歴同期";
+}
+async function sharedRequest(op,payload={}){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),25000);
   try{
-    const base = `${cfg.url}/sync/${syncKey(cfg.phrase)}.json`;
-    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
-    let remote;
-    try{
-      const res = await fetch(base, { signal: ctl.signal });
-      if (res.status === 401 || res.status === 403) throw new Error("同期先に入れません");
-      if (!res.ok) throw new Error("同期先に接続できません");
-      remote = await res.json();
-    } finally { clearTimeout(t); }
-    if (!refreshSessions()) throw new Error("端末の履歴を読み込めませんでした");
-    const m = mergeSyncSessions(state.sessions, remote, state.liveId);
-    if (m.pulled){
-      const prev = state.sessions; state.sessions = m.merged;
-      if (!persistSessions()){ state.sessions = prev; throw new Error("端末に保存できませんでした"); }
-      changed = true;
+    const res=await fetch("/history-api",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({op,...payload}),signal:ctl.signal});
+    const x=await res.json();
+    if(res.status===401||x.out){const e=new Error("精算アカウントでログインしてください");e.auth=true;throw e;}
+    if(!res.ok||x.error)throw new Error(x.error||"同期できませんでした");
+    return x;
+  }finally{clearTimeout(t);}
+}
+async function syncNow(silent){
+  if(state.syncing){if(!silent)_syncAgain=true;return;}
+  if(!refreshSessions()){state.syncOk=false;state.syncStatus="端末の履歴を読み込めませんでした";if(!silent)syncUiRender();return;}
+  if(silent&&_syncAuth&&state.modal==="sync"&&document.activeElement&&document.activeElement.closest("#sharedHistoryLogin"))return;
+  clearTimeout(_syncTimer);
+  state.syncing=true;_syncAgain=false;
+  const oldStatus=state.syncStatus,oldAuth=_syncAuth;
+  let changed=false;
+  if(!silent){state.syncStatus="同期中…";syncUiRender();}
+  try{
+    const ret=await sharedRequest("list");
+    const index=ret.entries||{};
+    _syncAuth=false;
+    if(!refreshSessions())throw new Error("端末の履歴を読み込めませんでした");
+    const local=sharedRecords(),deletes=sharedDeletes(),deleteSet=new Set(deletes);
+    const upload=deletes.filter(id=>!index[id]?.deleted).map(id=>({id,deleted:true}));
+    for(const [id,s] of local){
+      if(deleteSet.has(id)||index[id]?.deleted)continue;
+      if(!index[id]||sessVer(s)>index[id].version)upload.push({id,data:JSON.stringify(s)});
     }
-    if (m.pushed){
-      const res = await fetch(base, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(m.up) });
-      if (!res.ok) throw new Error("同期先へ保存できませんでした");
+    // 1回の送信を分割し、大きい履歴でも1件ずつ確実に保存する。
+    let batch=[],bytes=0;
+    const flush=async()=>{if(!batch.length)return;const x=await sharedRequest("write",{rows:batch});Object.assign(index,x.entries||{});batch=[];bytes=0;};
+    for(const row of upload){
+      const n=new TextEncoder().encode(JSON.stringify(row)).length;
+      if(batch.length&&(batch.length>=20||bytes+n>4_500_000))await flush();
+      batch.push(row);bytes+=n;
     }
-    const now = new Date();
-    state.syncStatus = `同期しました ${now.toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" })}`;
-    state.syncOk = true;
+    await flush();
+    if(!refreshSessions())throw new Error("端末の履歴を読み込めませんでした");
+    const current=sharedRecords();
+    const ids=Object.keys(index).filter(id=>sharedId(id)&&!index[id].deleted&&(!current.has(id)||sessVer(current.get(id))<index[id].version)&&!isInProgressId(Number(id)));
+    const remoteRows=[];
+    for(let i=0;i<ids.length;i+=4){
+      const r=await sharedRequest("read",{ids:ids.slice(i,i+4)});
+      for(const v of r.rows||[]){
+        if(!v||!sharedId(v.id))continue;
+        index[v.id]={version:v.version,deleted:v.deleted===true};
+        if(v.deleted||typeof v.data!=="string")continue;
+        const s=JSON.parse(v.data);
+        if(validSessionData(s)&&String(s.id)===v.id)remoteRows.push(s);
+      }
+    }
+    // 通信中に他のタブや操作が更新したローカルの履歴を再読込し、新しい方を維持する。
+    if(!refreshSessions())throw new Error("端末の履歴を読み込めませんでした");
+    const prev=state.sessions, latest=new Map(prev.map(s=>[String(s.id),s]));
+    for(const [id,s] of latest){
+      if(index[id]?.deleted&&!isInProgressId(s.id)){latest.delete(id);changed=true;}
+    }
+    const pending=new Set(sharedDeletes());
+    for(const s of remoteRows){
+      const id=String(s.id),l=latest.get(id);
+      if(pending.has(id)||index[id]?.deleted||isInProgressId(Number(id)))continue;
+      if(!l||(l.endedAt&&sessVer(s)>sessVer(l))){latest.set(id,s);changed=true;}
+    }
+    if(changed){
+      state.sessions=[...latest.values()].sort((a,b)=>String(sessEndAt(b)).localeCompare(String(sessEndAt(a))));
+      if(!persistSessions()){state.sessions=prev;changed=false;throw new Error("端末への保存に失敗しました");}
+    }
+    for(const id of deletes)if(index[id]?.deleted)forgetSharedDelete(id);
+    _syncLastOk=true;state.syncOk=true;state.syncStatus="同期済み";
   }catch(e){
-    state.syncOk = false;
-    state.syncStatus = e && e.name === "AbortError" ? "同期先からの応答がありません" : (e && e.message ? e.message : "同期に失敗しました");
-    if (e instanceof TypeError) state.syncStatus = "通信できませんでした";
+    _syncAuth=!!e.auth;_syncLastOk=false;state.syncOk=false;
+    state.syncStatus=e.auth?"精算アカウントでログインしてください":"同期未完了　端末の履歴は保持しています";
   }finally{
-    state.syncing = false;
-    if (!silent || changed) syncUiRender();
+    state.syncing=false;
+    if(!silent||changed||oldStatus!==state.syncStatus||oldAuth!==_syncAuth)syncUiRender();
+    if(_syncAgain){_syncAgain=false;scheduleSync();}
   }
 }
-function saveSyncCfg(){
-  const url = String((document.getElementById("syncUrl") || {}).value || "").trim().replace(/\/+$/, "");
-  const phrase = String((document.getElementById("syncPhrase") || {}).value || "").trim();
-  if (!/^https:\/\/[^\s/]+$/.test(url)){ alert("データベースのURLは https:// から始まる形で入れてください"); return; }
-  if (phrase.length < 8){ alert("合言葉は8文字以上にしてください"); return; }
-  try{ localStorage.setItem(SYNC_CFG_KEY, JSON.stringify({ url, phrase })); }catch(e){ alert("設定を保存できませんでした"); return; }
-  state.syncStatus = ""; syncNow(false);
-}
-function stopSync(){
-  if (!confirm("この端末の同期をやめます。")) return;
-  try{ localStorage.removeItem(SYNC_CFG_KEY); }catch(e){}
-  state.syncStatus = ""; render();
+async function sharedHistoryLogin(event){
+  event.preventDefault();
+  if(state.syncing)return;
+  const form=event.currentTarget,name=form.elements.name.value.trim(),password=form.elements.password.value;
+  const status=document.getElementById("sharedLoginStatus");
+  if(!name||!password)return;
+  form.querySelector("button").disabled=true;status.textContent="ログイン中…";
+  try{
+    const r=await fetch("/api",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({op:"login",name,password})});
+    const x=await r.json();
+    if(!r.ok||x.error||!x.user)throw new Error(x.error||"ログインできませんでした");
+    _syncAuth=false;form.elements.password.value="";await syncNow(false);
+  }catch(e){status.textContent=e.message;form.querySelector("button").disabled=false;}
 }
 function syncModalHtml(){
-  const c = syncCfg();
-  const st = state.syncStatus ? `<p class="sync-status ${state.syncOk === false ? "ng" : ""}">${esc(state.syncStatus)}</p>` : "";
-  return `
-      <h3>端末間で同期</h3>
-      ${st}
-      <div class="modal-body">
-        <label class="round-field"><span>データベースのURL</span><div class="settings-field"><input id="syncUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://xxxx-default-rtdb.firebaseio.com" value="${esc(c ? c.url : "")}" style="width:100%"></div></label>
-        <label class="round-field"><span>合言葉</span><div class="settings-field"><input id="syncPhrase" type="text" autocomplete="off" autocapitalize="off" placeholder="他の人に分からない言葉" value="${esc(c ? c.phrase : "")}" style="width:100%"></div></label>
-        
-      </div>
-      <div class="end-menu-actions">
-        <button class="end-menu-option primary" onclick="saveSyncCfg()" ${state.syncing ? "disabled" : ""}>${c ? "保存して今すぐ同期" : "保存して同期を始める"}</button>
-        ${c ? `<button class="end-menu-option" onclick="syncNow(false)" ${state.syncing ? "disabled" : ""}>今すぐ同期</button><button class="end-menu-option" onclick="stopSync()">この端末の同期をやめる</button>` : ""}
-        <button class="end-menu-option" onclick="openModal('sessions')">戻る</button>
-      </div>`;
+  const st=state.syncStatus?'<p class="sync-status '+(state.syncOk===false?'ng':'')+'">'+esc(state.syncStatus)+'</p>':"";
+  return '<h3>履歴同期</h3>'+st+'<div class="modal-body">'+
+    (_syncAuth?'<form id="sharedHistoryLogin" onsubmit="sharedHistoryLogin(event)"><label class="round-field"><span>精算管理の名前</span><div class="settings-field"><input name="name" autocomplete="username" required style="width:100%"></div></label><label class="round-field"><span>パスワード</span><div class="settings-field"><input name="password" type="password" autocomplete="current-password" required style="width:100%"></div></label><p class="sync-status ng" id="sharedLoginStatus"></p><button class="end-menu-option primary" type="submit">ログインして同期</button></form><a class="stats-link" href="/seisan/">精算管理で登録・ログイン</a>':
+    '<p class="sync-status">終了済みの結果を全端末で自動共有します</p>')+'</div><div class="end-menu-actions">'+
+    '<button class="end-menu-option primary" onclick="syncNow(false)" '+(state.syncing?'disabled':'')+'>今すぐ同期</button>'+
+    '<button class="end-menu-option" onclick="openModal(\'sessions\')">戻る</button></div>';
 }
-document.addEventListener("visibilitychange", () => { if (!document.hidden && syncCfg()) scheduleSync(); });
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)scheduleSync();});
+window.addEventListener("online",scheduleSync);
+window.addEventListener("pageshow",scheduleSync);
+window.addEventListener("focus",scheduleSync);
+setInterval(()=>{if(!document.hidden)syncNow(true);},20000);
 function editLogHtml(x){
   const ed = x.edits || [];
   if (!ed.length) return "";
@@ -6708,7 +6718,7 @@ function modalHtml(){
       m.items.push(x);
     });
     inner = `
-      <div class="hist-links">${savedSessions().length ? `<button type="button" class="stats-link" onclick="openStats()">個別成績を見る ›</button>` : ""}${(archN || showArch) ? `<button type="button" class="stats-link" onclick="setShowArchived(${!showArch})">${showArch ? "‹ 通常の一覧へ" : `アーカイブ›`}</button>` : ""}<details class="more-menu"><summary class="stats-link">データ</summary><div>${savedSessions().length ? `<button type="button" class="stats-link" onclick="exportHistoryData()">データを書き出す</button>` : ""}<button type="button" class="stats-link" onclick="pickHistoryFile()">データを読み込む</button><button type="button" class="stats-link" onclick="openModal('sync')">端末間で同期${syncCfg() ? "" : ""} ›</button></div></details></div>
+      <div class="hist-links"><button type="button" class="stats-link" onclick="openModal('sync')">${esc(sharedSyncLabel())} ›</button>${savedSessions().length ? `<button type="button" class="stats-link" onclick="openStats()">個別成績を見る ›</button>` : ""}${(archN || showArch) ? `<button type="button" class="stats-link" onclick="setShowArchived(${!showArch})">${showArch ? "‹ 通常の一覧へ" : `アーカイブ›`}</button>` : ""}<details class="more-menu"><summary class="stats-link">データ</summary><div>${savedSessions().length ? `<button type="button" class="stats-link" onclick="exportHistoryData()">データを書き出す</button>` : ""}<button type="button" class="stats-link" onclick="pickHistoryFile()">データを読み込む</button></div></details></div>
       <div class="session-list">
         ${visible.length===0 ? `<p class="empty-history">${showArch ? "アーカイブしたゲームはありません" : "終了したゲームはまだありません"}</p>` :
           dateGroups.map(g => `
@@ -7618,7 +7628,7 @@ render();
   sched();
 })();
 document.addEventListener('click',function(e){ if(state.openSel && !e.target.closest('.rs-host')){ closeSelLight(); } });
-try{ if (syncCfg()) setTimeout(() => syncNow(true), 1500); }catch(e){}
+try{ scheduleSync(); }catch(e){}
 
 // 金額が名前・順位と重なる時だけ文字を小さくする（全員そろえる。右寄せの右端は判定に使わない）
 (function(){
