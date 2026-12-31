@@ -82,7 +82,7 @@ section h2{padding-bottom:9px;margin-bottom:4px;border-bottom:1px solid #a09beb4
 .entry .bar{padding-bottom:8px;border-bottom:1px solid #a09beb33}
 .sheet .two,#gf>label{margin:0}
 #gf h3{margin:12px 0 9px}
-#gf>.bar:has(h3){margin-top:4px;border-top:1px solid #a09beb4d}
+#gf>.bar:has(h3){margin-top:4px;border-top:1px solid transparent}
 #inputs{border:1px solid #a09beb4d;border-radius:12px;background:#0c0c2e59;padding:0 8px}
 #inputs:empty{display:none}
 #inputs .inputrow{margin:0;padding:8px 0}
@@ -191,6 +191,14 @@ html body main section .line{background:transparent!important;padding-inline:2px
 html body main section .mini{background:#7c6cf0!important;color:#fff!important}
 /* 入力画面と通知は「＋」ボタンより手前に出す */
 #overlay{z-index:10}#toast{z-index:11}
+/* ＋から収支登録を開く時だけのモーション */
+#app>footer .primary{transition:transform 150ms cubic-bezier(.2,.8,.2,1);-webkit-tap-highlight-color:transparent}
+#app>footer .primary:active{transform:scale(.92)}
+#overlay.plus-opening{animation:plusBackdrop 260ms ease-out both}
+#overlay.plus-opening>.sheet{animation:plusSheet 300ms cubic-bezier(.16,1,.3,1) both}
+@keyframes plusBackdrop{from{background-color:transparent}to{background-color:#0b1d3090}}
+@keyframes plusSheet{from{transform:translateY(68px);opacity:.4}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){#app>footer .primary{transition:none}#app>footer .primary:active{transform:none}#overlay.plus-opening,#overlay.plus-opening>.sheet{animation:none}}
 </style><body><div id="app"></div><div id="overlay" hidden><div class="sheet" role="dialog" aria-modal="true"><header><button class="round" id="back" onclick="back()" aria-label="戻る">‹</button><h2 id="title"></h2><button class="round" onclick="closeUI()" aria-label="閉じる">×</button></header><div id="body"></div></div></div><div id="toast" role="alert" hidden></div><script>
 const LIM=9999999,IDRE=/^[\w.:-]{1,80}$/
 let M=[]
@@ -294,8 +302,8 @@ const demo=0
 let s,user,active,scope='month',month=today().slice(0,7),filter='all',busy=false,timer,back,loaded=false
 const yen=n=>fmt(n)+'円',money=n=>'<b class="'+(sg(n).length>10?'huge ':sg(n).length>7?'long ':'')+(n<0?'minus':n>0?'plus':'')+'">'+sg(n)+'<small>円</small></b>',row=(a,b)=>`<div class="line"><span>${a}</span><span>${b}</span></div>`,btn=(t,f,c='secondary')=>`<button type="button" class="${c}" onclick="${f}">${t}</button>`,act=(t,f)=>btn(t,f,'primary'),link=(t,f)=>btn(t+'<i>›</i>',f,'menu'),dateStr=x=>new Date(x).toLocaleDateString('ja-JP'),admin=()=>s.owner===user
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3100)}
-function closeUI(){$('overlay').hidden=true;$('app').inert=false;$('body').innerHTML='';back=null}
-function sheet(t,h,f){back=f;$('back').hidden=!f;$('title').textContent=t;$('body').innerHTML=h;$('app').inert=true;$('overlay').hidden=false;document.querySelector('.sheet').scrollTop=0}
+function closeUI(){$('overlay').classList.remove('plus-opening');$('overlay').hidden=true;$('app').inert=false;$('body').innerHTML='';back=null}
+function sheet(t,h,f){$('overlay').classList.remove('plus-opening');back=f;$('back').hidden=!f;$('title').textContent=t;$('body').innerHTML=h;$('app').inert=true;$('overlay').hidden=false;document.querySelector('.sheet').scrollTop=0}
 function install(x){s=x.s;user=x.user;active=x.active;names(s);loaded=true;render();if(yani)openYani()}
 async function api(q){
  if(demo)return simulator(q)
@@ -314,6 +322,7 @@ async function call(op,data={},after){
  finally{busy=false}
 }
 const invite=new URLSearchParams(location.hash.slice(1))
+let resetCode=invite.get('reset'),resetName=invite.get('name')||''
 // ヤニブアプリから渡された結果（確認して登録するまで保存しない）
 let yani=null;try{const v=JSON.parse(invite.get('yani'));if(v&&validDate(v.date)&&Array.isArray(v.players))yani=v}catch{}
 function openYani(){
@@ -323,6 +332,15 @@ function openYani(){
  if(missing.length)toast('未登録の名前：'+missing.join('、'))
 }
 if(location.hash)history.replaceState(null,'',location.pathname)
+function passwordResetForm(){
+ $('app').innerHTML=`<main class="auth"><h1>精算管理</h1><section><h2>パスワード再設定</h2>${resetName?'<p>'+esc(resetName)+'</p>':''}<form id="resetForm"><label>新しいパスワード<input type="password" id="newpw" autocomplete="new-password" minlength="4" maxlength="128" required placeholder="4文字以上"></label><label>パスワードを確認<input type="password" id="confirmpw" autocomplete="new-password" minlength="4" maxlength="128" required></label><button class="primary" type="submit">変更する</button></form>${btn('ログイン画面へ','leavePasswordReset()')}</section></main>`
+ $('resetForm').onsubmit=e=>{
+  e.preventDefault();const password=$('newpw').value
+  if(password!==$('confirmpw').value)return toast('パスワードが一致しません')
+  call('passwordResetRedeem',{code:resetCode,password},()=>{resetCode=null;invite.delete('reset');invite.delete('name');toast('パスワードを変更しました')})
+ }
+}
+function leavePasswordReset(){resetCode=null;invite.delete('reset');invite.delete('name');call('state')}
 function login(setup){
  let join=setup||invite.has('code')
  $('app').innerHTML=`<main class="auth"><h1>精算管理</h1><section><h2>${setup?'管理者登録':join?'招待から登録':'ログイン'}</h2><form id="auth"><label>名前<select id="un" required>${(invite.has('name')?[invite.get('name')]:['あやめ','まほ','おかぴ']).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select></label><label>パスワード<input type="password" id="pw" autocomplete="${join?'new':'current'}-password" minlength="4" maxlength="128" required placeholder="4文字以上"></label><button class="primary">${join?'登録':'ログイン'}</button></form></section></main>`
@@ -348,7 +366,7 @@ function render(){
  <section ${wait.length&&!tasks.length&&!off?'hidden':''}><h2>未精算 <small>全期間</small></h2>${tasks.map((t,i)=>row(`<b>${t.from} → ${t.to}</b>${t.mode==='loan'?'<small>返済</small>':''}`,yen(t.amount)+btn('精算',t.from===user?'pay(tasks['+i+'])':"toast('精算不可')",'mini'))).join('')||(!off?'<div class="empty">'+(wait.length?'追加の支払いなし':'未精算なし')+'</div>':'')}${off?row('相殺可能',yen(off.amount)+btn('相殺','offset()','mini')):''}</section>
  <section><h2>収支履歴 <small>${counts?counts+'G':''}</small></h2><div class="segments tabs">${['すべて','未精算','精算済み'].map((t,i)=>btn(t,"filter='"+['all','open','paid'][i]+"';render()",filter===['all','open','paid'][i]?'sel':'')).join('')}</div>
  ${games.map((x,i)=>`<button class="entry${done(x)?' faded':''}" onclick="detail(${i})"><div class="bar"><span class="when"><small>${scope==='all'?x.g.date:md(x.g.date)}</small>${done(x)?'':pending(x)?'<em>受取待ち</em>':owing(x)?'<em>立替中</em>':x.part?'<em>一部精算</em>':''}</span><span class="what"><b>${esc(x.g.title)}</b> <small>${x.g.count?x.g.count+'G':''}</small></span></div><div class="figs" style="--cols:${cols(x.g.people.length)}">${x.g.people.map(n=>`<div><span>${esc(n)}</span>${money(x.g.balances[n])}</div>`).join('')}</div></button>`).join('')||'<div class="empty">履歴なし</div>'}</section></main>
- <footer><button type="button" class="primary" aria-label="収支を登録" onclick="gameForm()">＋</button></footer>`
+ <footer><button type="button" class="primary" aria-label="収支を登録" onclick="openRegisterAnimated()">＋</button></footer>`
  $('scroll').scrollTop=top
 }
 function cols(n){return n<=3?n:n===4?2:3}
@@ -370,6 +388,15 @@ function detail(i){
 }
 function escText(t){return String(t)}
 function removeGame(i){if(confirm('この履歴を削除しますか？'))call('delete',{id:games[i].g.id})}
+let registerMotionTimer;
+function openRegisterAnimated(){
+ gameForm();
+ const panel=$('overlay');
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ clearTimeout(registerMotionTimer);
+ panel.classList.add('plus-opening');
+ registerMotionTimer=setTimeout(()=>panel.classList.remove('plus-opening'),320);
+}
 function gameForm(g,pre){
  const src=g||pre
  let p=src?[...src.people]:[user],signed={...src?.balances},last=[],auto=null,vals={},sign={}
@@ -438,7 +465,17 @@ function settings(){
  link(admin()?'メンバー・招待':'メンバー','members()')+link('精算記録','records()')+link('履歴とバックアップ','logs()')+link('詳細設定','advanced()')+link('ホーム',"location.assign('/')")+(demo?'':btn('ログアウト',"call('logout')",'secondary danger')))
 }
 function members(){
- sheet('メンバー',M.map(n=>row(n,active.includes(n)?n===s.owner?'管理者':'参加中':admin()?btn('招待',"inviteName('"+n+"')",'mini'):'未登録')).join('')+(admin()?'<label>招待する名前<select id="newname">'+['あやめ','まほ','おかぴ'].filter(n=>!M.includes(n)).map(n=>'<option>'+n+'</option>').join('')+'</select></label>'+act('招待リンクを作成',"inviteName($('newname').value.trim())"):'') ,settings)
+ sheet('メンバー',M.map((n,i)=>row(esc(n),active.includes(n)?(n===s.owner?'管理者':'参加中')+(admin()?btn('再設定','issuePasswordReset('+i+')','mini'):''):admin()?btn('招待',"inviteName('"+n+"')",'mini'):'未登録')).join('')+(admin()?'<label>招待する名前<select id="newname">'+['あやめ','まほ','おかぴ'].filter(n=>!M.includes(n)).map(n=>'<option>'+n+'</option>').join('')+'</select></label>'+act('招待リンクを作成',"inviteName($('newname').value.trim())"):'') ,settings)
+}
+function issuePasswordReset(i){
+ const name=M[i];if(!admin()||!active.includes(name))return
+ if(!confirm(name+' のパスワード再設定リンクを発行しますか？'))return
+ call('passwordResetIssue',{name},x=>{
+  const url=location.origin+location.pathname+'#'+new URLSearchParams({name,reset:x.code})
+  sheet('パスワード再設定リンク',row(esc(name),'10分間有効')+'<p>本人にだけ送ってください</p><input readonly id="resetUrl" aria-label="再設定リンク">'+act('コピー','')+(navigator.share?btn('共有',''):''),members)
+  $('resetUrl').value=url;$('body').querySelector('.primary').onclick=async()=>{try{await navigator.clipboard.writeText(url);toast('コピーしました')}catch{$('resetUrl').select()}}
+  if(navigator.share)$('body').querySelector('.secondary').onclick=()=>navigator.share({url}).catch(()=>{})
+ })
 }
 function inviteName(name){
  call('invite',{name},x=>{
@@ -484,6 +521,6 @@ function resetAll(){let confirm=prompt('収支と精算記録をすべて削除�
 function resize(){let v=visualViewport;document.documentElement.style.setProperty('--vh',(v?.height||innerHeight)+'px');document.documentElement.style.setProperty('--y',(v?.offsetTop||0)+'px')}
 window.visualViewport?.addEventListener('resize',resize);window.visualViewport?.addEventListener('scroll',resize);resize()
 document.onkeydown=e=>{if(e.key==='Escape')closeUI()}
-call('state')
+if(resetCode)passwordResetForm();else call('state')
 if(!demo)setInterval(()=>{if(loaded&&!document.hidden&&$('overlay').hidden)call('state')},5000)
 </script></body></html>
