@@ -497,7 +497,7 @@ body>.yani-white-suit-bg{display:none}
 }
 #roundDialog[open]{inset:0;margin:auto;min-height:0;align-content:center;gap:12px}#roundDialog .round-heading{height:auto}#roundDialog .round-register:enabled{background:linear-gradient(115deg,#337be0,#1a52ba);border:1px solid #7bb7ff}#roundDialog .asaf-choice[aria-pressed=true] .asaf-check{color:#06162f}#roundDialog .asaf-check{display:grid;place-items:center;font-size:10px;line-height:1}#roundDialog .round-work-area:has(#blockerSection[hidden]):has(#previewSection[hidden]){display:none}#roundDialog:has(#blockerSection[hidden]):has(#previewSection[hidden]) #registerRoundBtn{display:none}#roundDialog[open]:has(#previewSection[hidden]):has(#blockerSection[hidden]){grid-template-rows:auto auto}</style>
 </head>
-<body>
+<body><script>(function(){const key='yani_newyear_2027_seen';let active=false;window.yaniNewYear=function(){if(active||new Date().getFullYear()!==2027)return;try{if(localStorage.getItem(key))return}catch(e){}if(document.hidden)return;active=true;const f=document.createElement('iframe');f.src='/newyear2027.html?v=20270101';f.title='HAPPY NEW YEAR 2027';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:#0b1028';document.body.appendChild(f);function done(e){if(e.origin!==location.origin||e.source!==f.contentWindow||e.data!=='yani-newyear-2027-complete')return;try{localStorage.setItem(key,'1')}catch(e){}f.remove();window.removeEventListener('message',done)}window.addEventListener('message',done)};})();</script>
 <div class="yani-white-suit-bg" aria-hidden="true"><span style="--x:8%;--y:10%;--size:7px;--duration:13s;--delay:-2.00s;--peak:0.54">♠︎</span><span style="--x:32%;--y:7%;--size:9px;--duration:17s;--delay:-5.71s;--peak:0.72">♥︎</span><span style="--x:68%;--y:9%;--size:8px;--duration:19s;--delay:-9.42s;--peak:0.63">♣︎</span><span style="--x:87%;--y:18%;--size:10px;--duration:15s;--delay:-13.13s;--peak:0.58">♦︎</span><span style="--x:17%;--y:27%;--size:6px;--duration:16s;--delay:-1.84s;--peak:0.54">♠︎</span><span style="--x:77%;--y:29%;--size:7px;--duration:13s;--delay:-5.55s;--peak:0.72">♥︎</span><span style="--x:5%;--y:43%;--size:9px;--duration:17s;--delay:-9.26s;--peak:0.63">♣︎</span><span style="--x:93%;--y:42%;--size:8px;--duration:19s;--delay:-12.97s;--peak:0.58">♦︎</span><span style="--x:22%;--y:53%;--size:10px;--duration:15s;--delay:-1.68s;--peak:0.54">♠︎</span><span style="--x:81%;--y:56%;--size:6px;--duration:16s;--delay:-5.39s;--peak:0.72">♥︎</span><span style="--x:10%;--y:68%;--size:7px;--duration:13s;--delay:-9.10s;--peak:0.63">♣︎</span><span style="--x:43%;--y:71%;--size:9px;--duration:17s;--delay:-12.81s;--peak:0.58">♦︎</span><span style="--x:66%;--y:73%;--size:8px;--duration:19s;--delay:-1.52s;--peak:0.54">♠︎</span><span style="--x:92%;--y:79%;--size:10px;--duration:15s;--delay:-5.23s;--peak:0.72">♥︎</span><span style="--x:26%;--y:88%;--size:6px;--duration:16s;--delay:-8.94s;--peak:0.63">♣︎</span><span style="--x:72%;--y:92%;--size:7px;--duration:13s;--delay:-12.65s;--peak:0.58">♦︎</span><span style="--x:49%;--y:17%;--size:9px;--duration:17s;--delay:-1.36s;--peak:0.54">♠︎</span><span style="--x:56%;--y:86%;--size:8px;--duration:19s;--delay:-5.07s;--peak:0.72">♥︎</span></div>
 <main id="viewport" class="app">
 <header><span class="game-label">GAME</span><strong class="game-no" id="gameNo">08</strong><span class="stake" id="stakeInfo">掛金100円 / 4人</span>
@@ -2311,6 +2311,7 @@ window.YANIChild={
  setMeta(meta){
   state.ended=meta.ended;
   state.connected=!meta.ended&&meta.online&&meta.hostOn;
+  if(state.connected&&meta.self)window.yaniNewYear?.();
   if(meta.ended)meta.pending=false;
   state.selfId=meta.self;
   state.live=true;
@@ -3152,7 +3153,7 @@ if(document.fonts)document.fonts.ready.then(schedule);
 schedule();
 })();
 </script>
-</body>
+<script>window.addEventListener('pageshow',()=>window.yaniNewYear?.());document.addEventListener('visibilitychange',()=>window.yaniNewYear?.());window.yaniNewYear?.();</script></body>
 </html>
 
 <script id="yani-suit-stars">
