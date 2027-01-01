@@ -46,10 +46,10 @@ const historyAPI=createHistoryAPI(getDatabase().ref('parentHistory/v1/entries'),
 })
 const root=path.dirname(fileURLToPath(import.meta.url))
 // 公開するのはこの一覧のファイルだけ
-const pages={'/newyear2027.html':'newyear2027.html','/':'index.html','/index.html':'index.html','/oya/':'oya.html','/oya/index.html':'oya.html',
+const pages={'/rules.html':'rules.html','/rules.mp4':'rules.mp4','/rules.jpg':'rules.jpg','/newyear2027.html':'newyear2027.html','/':'index.html','/index.html':'index.html','/oya/':'oya.html','/oya/index.html':'oya.html',
   '/oya/yani-live-child':'child.html','/oya/yani-live-child.html':'child.html','/seisan/':'seisan.html',
   '/seisan/index.html':'seisan.html','/icon.png':'icon.png','/manifest.webmanifest':'manifest.webmanifest'}
-const types={'.html':'text/html; charset=utf-8','.png':'image/png','.webmanifest':'application/manifest+json'}
+const types={'.mp4':'video/mp4','.jpg':'image/jpeg','.html':'text/html; charset=utf-8','.png':'image/png','.webmanifest':'application/manifest+json'}
 
 http.createServer(async(q,r)=>{
   r.setHeader('X-Content-Type-Options','nosniff')
@@ -76,6 +76,16 @@ http.createServer(async(q,r)=>{
     if(p.startsWith('/seisan/')){
       r.setHeader('X-Frame-Options','DENY')
       r.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+    }
+    // iPhoneの動画再生には部分取得（Range）が必要
+    const range=p.endsWith('.mp4')&&/^bytes=(\d*)-(\d*)$/.exec(q.headers.range||'')
+    if(p.endsWith('.mp4'))r.setHeader('Accept-Ranges','bytes')
+    if(range&&(range[1]||range[2])){
+      const n=data.length,start=range[1]?Number(range[1]):Math.max(0,n-Number(range[2]))
+      const end=range[1]&&range[2]?Math.min(Number(range[2]),n-1):n-1
+      if(start>end){r.writeHead(416,{'Content-Range':'bytes */'+n});return r.end()}
+      r.writeHead(206,{'Content-Type':'video/mp4','Content-Range':`bytes ${start}-${end}/${n}`,'Content-Length':end-start+1})
+      return r.end(data.subarray(start,end+1))
     }
     r.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'})
     r.end(data)
