@@ -46,7 +46,7 @@ const historyAPI=createHistoryAPI(getDatabase().ref('parentHistory/v1/entries'),
 })
 const root=path.dirname(fileURLToPath(import.meta.url))
 // 公開するのはこの一覧のファイルだけ
-const pages={'/rules.html':'rules.html','/rules.mp4':'rules.mp4','/rules.jpg':'rules.jpg','/newyear2027.html':'newyear2027.html','/':'index.html','/index.html':'index.html','/oya/':'oya.html','/oya/index.html':'oya.html',
+const pages={'/rules.html':'rules.html','/rules.mp4':'rules.mp4','/rules.jpg':'rules.jpg','/rules.png':'rules.png','/newyear2027.html':'newyear2027.html','/':'index.html','/index.html':'index.html','/oya/':'oya.html','/oya/index.html':'oya.html',
   '/oya/yani-live-child':'child.html','/oya/yani-live-child.html':'child.html','/seisan/':'seisan.html',
   '/seisan/index.html':'seisan.html','/icon.png':'icon.png','/manifest.webmanifest':'manifest.webmanifest'}
 const types={'.mp4':'video/mp4','.jpg':'image/jpeg','.html':'text/html; charset=utf-8','.png':'image/png','.webmanifest':'application/manifest+json'}

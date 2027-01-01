@@ -1,6 +1,31 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ヤニブ ルール</title>
-<style>html,body{margin:0;height:100%;background:#041022;color:#fff;font-family:system-ui,sans-serif}
-body{box-sizing:border-box;display:flex;flex-direction:column;gap:8px;height:100dvh;padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom))}
-a{align-self:flex-start;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px;background:#ffffff1a}
-video{flex:1;min-height:0;width:100%;object-fit:contain}</style></head>
-<body><a href="/">‹ 戻る</a><video src="/rules.mp4" poster="/rules.jpg" controls playsinline preload="metadata"></video></body></html>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#041022;color:#fff;font-family:system-ui,sans-serif}
+body{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;container-type:size}
+/* 動画と同じ縦横比の枠にして、左右の端を背景になじませる */
+video{width:min(100cqw,calc(100cqh * 36 / 59));aspect-ratio:36/59;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+nav{display:flex;align-items:center;gap:10px;padding:6px 12px}
+a,button{flex:none;border:0;border-radius:8px;background:#ffffff1a;color:#fff;font:14px system-ui,sans-serif;text-decoration:none;height:38px;line-height:38px;padding:0 14px}
+input{flex:1;min-width:0;accent-color:#aacdff}
+[hidden]{display:none!important}
+#g{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#g img{display:block;width:100%;max-width:560px;margin:0 auto}</style></head>
+<body><div id="g"><img src="/rules.png?v=7" alt="ヤニブの遊び方"></div>
+<nav id="gn"><a href="/">‹ 戻る</a><button id="open" type="button">動画で見る</button></nav>
+<main hidden><video src="/rules.mp4?v=7" poster="/rules.jpg?v=7" playsinline preload="metadata"></video></main>
+<nav id="vn" hidden><button id="close" type="button">‹ 戻る</button><button id="b" type="button">再生</button><input id="s" type="range" min="0" max="1000" value="0" aria-label="再生位置"></nav>
+<script>
+const v=document.querySelector('video'),b=document.getElementById('b'),s=document.getElementById('s')
+const toggle=()=>v.paused?v.play():v.pause()
+b.onclick=v.onclick=toggle
+v.onplay=()=>b.textContent='停止'
+v.onpause=()=>b.textContent='再生'
+v.ontimeupdate=()=>{if(v.duration)s.value=v.currentTime/v.duration*1000}
+s.oninput=()=>{if(v.duration)v.currentTime=s.value/1000*v.duration}
+
+const show=on=>{for(const e of [document.getElementById('g'),document.getElementById('gn')])e.hidden=on
+for(const e of [document.querySelector('main'),document.getElementById('vn')])e.hidden=!on
+if(!on)v.pause()}
+document.getElementById('open').onclick=()=>{show(true);v.play()}
+document.getElementById('close').onclick=()=>show(false)
+</script></body></html>
